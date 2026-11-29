@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "SERI FILM",
+    "slug": "seri-film",
+    "scheme": "serifilm",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "android": {
+      "package": "uz.serifilm.app",
+      "versionCode": 1,
+      "permissions": ["INTERNET"]
+    }
+  }
+}
