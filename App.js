@@ -4,6 +4,8 @@ import * as WebBrowser from "expo-web-browser";
 import * as AuthSession from "expo-auth-session";
 import { supabase } from "./src/supabase";
 import useUpdateCheck from "./useUpdateCheck";
+import TabBar from "./TabBar";
+import SearchScreen from "./SearchScreen";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -104,6 +106,7 @@ async function signIn() {
       <Text style={styles.muted}>{profile?.display_name || session.user.email}</Text>
     </View>
     {tab==="admin" && profile?.role==="admin" ? <AdminScreen onRefresh={loadProfileAndMovies}/> :
+    tab==="search" ? <SearchScreen movies={movies} renderCard={(m)=><MovieCard movie={m}/>}/> :
     tab==="profile" ? <View style={{padding:20}}>
       <Text style={styles.heading}>Profil</Text><Text style={styles.muted}>{session.user.email}</Text>
       {profile?.role==="admin" && <GlassButton title="Admin panel" onPress={()=>setTab("admin")}/>}
@@ -123,11 +126,7 @@ async function signIn() {
       {filtered.length===0 ? <Text style={styles.mutedPad}>Hozircha kino yo‘q. Admin paneldan kontent qo‘shing.</Text> :
       <FlatList data={filtered} numColumns={2} scrollEnabled={false} keyExtractor={item=>String(item.id)} contentContainerStyle={{paddingHorizontal:12}} renderItem={({item})=><MovieCard movie={item}/>}/>}
     </ScrollView>}
-    <View style={styles.nav}>
-      <Nav label="Bosh sahifa" active={tab==="home"} onPress={()=>setTab("home")}/>
-      <Nav label="Qidiruv" active={tab==="search"} onPress={()=>setTab("home")}/>
-      <Nav label="Profil" active={tab==="profile"} onPress={()=>setTab("profile")}/>
-    </View>
+    <TabBar tab={tab} setTab={setTab} />
   </SafeAreaView>;
 }
 
