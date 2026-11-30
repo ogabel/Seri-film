@@ -3,10 +3,11 @@ import { ActivityIndicator, Alert, FlatList, ImageBackground, SafeAreaView, Scro
 import * as WebBrowser from "expo-web-browser";
 import * as AuthSession from "expo-auth-session";
 import { supabase } from "./src/supabase";
+import useUpdateCheck from "./useUpdateCheck";
 
 WebBrowser.maybeCompleteAuthSession();
 
-const CATEGORIES = ["Barchasi","Jangari","Sarguzasht","Komediya","Dahshat","Romantika","Drama","Fantastika","Anime","Kriminal","Triller"];
+const CATEGORIES = ["Barchasi","Jangari","Sarguzasht","Komediya","Qo'rqinchli","Romantika","Drama","Fantastika","Anime","Kriminal","Triller"];
 const RED = "#ff3048";
 
 function GlassButton({ title, onPress, secondary=false }) {
@@ -16,6 +17,7 @@ function GlassButton({ title, onPress, secondary=false }) {
 }
 
 export default function App() {
+  useUpdateCheck();
   const [session,setSession] = useState(null);
   const [profile,setProfile] = useState(null);
   const [movies,setMovies] = useState([]);
@@ -97,7 +99,7 @@ async function signIn() {
 
   return <SafeAreaView style={styles.container}>
     <StatusBar barStyle="light-content"/>
-    <View style={styles.top}>
+    <View style={[styles.top, {marginTop: 40}]}>
       <Text style={styles.logoSmall}>SERI <Text style={{color:RED}}>FILM</Text></Text>
       <Text style={styles.muted}>{profile?.display_name || session.user.email}</Text>
     </View>

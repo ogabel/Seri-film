@@ -3,13 +3,31 @@
     "name": "SERI FILM",
     "slug": "seri-film",
     "scheme": "serifilm",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "android": {
       "package": "uz.serifilm.app",
-      "versionCode": 1,
-      "permissions": ["INTERNET"]
-    }
+      "versionCode": 2,
+      "permissions": [
+        "INTERNET",
+        "INTERNET"
+      ]
+    },
+    "extra": {
+      "eas": {
+        "projectId": "8a9e02fd-3d3d-4b39-96fd-ae07ed79c979"
+      }
+    },
+    "plugins": [
+      "expo-font"
+    ],
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/8a9e02fd-3d3d-4b39-96fd-ae07ed79c979"
+    },
+    "ios": {}
   }
 }
