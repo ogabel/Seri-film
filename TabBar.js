@@ -2,25 +2,45 @@ import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
-const ITEMS = [
-  { key: "home", label: "Asosiy", icon: "home" },
-  { key: "search", label: "Qidiruv", icon: "search" },
-  { key: "profile", label: "Profil", icon: "person" },
-];
+export default function TabBar({ tab, setTab, lang = "uz", darkMode = true }) {
+  const isRu = lang === "ru";
+  const items = [
+    { key: "home", label: isRu ? "Главная" : "Asosiy", icon: "home" },
+    { key: "search", label: isRu ? "Поиск" : "Qidiruv", icon: "search" },
+    {
+      key: "favorites",
+      label: isRu ? "Избранное" : "Sevimlilar",
+      icon: "heart",
+    },
+    { key: "profile", label: isRu ? "Профиль" : "Profil", icon: "person" },
+  ];
 
-export default function TabBar({ tab, setTab }) {
+  const barBg = darkMode ? "#151824" : "#ffffff";
+  const borderCol = darkMode ? "#ffffff1a" : "#00000018";
+  const inactiveCol = darkMode ? "#9a9dab" : "#646b7d";
+
   return (
-    <View style={s.bar}>
-      {ITEMS.map(({ key, label, icon }) => {
+    <View style={[s.bar, { backgroundColor: barBg, borderColor: borderCol }]}>
+      {items.map(({ key, label, icon }) => {
         const active = tab === key;
         return (
-          <TouchableOpacity key={key} style={s.item} onPress={() => setTab(key)} activeOpacity={0.7}>
+          <TouchableOpacity
+            key={key}
+            style={s.item}
+            onPress={() => setTab(key)}
+            activeOpacity={0.7}
+          >
             <Ionicons
               name={active ? icon : icon + "-outline"}
               size={active ? 27 : 24}
-              color={active ? "#ff3048" : "#9a9dab"}
+              color={active ? "#ff3048" : inactiveCol}
             />
-            <Text style={[s.label, active && s.labelActive]}>{label}</Text>
+            <Text
+              numberOfLines={1}
+              style={[s.label, { color: active ? "#ff3048" : inactiveCol }]}
+            >
+              {label}
+            </Text>
             <View style={[s.dot, { opacity: active ? 1 : 0 }]} />
           </TouchableOpacity>
         );
@@ -34,17 +54,20 @@ const s = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginTop: "auto",
-    marginHorizontal: 16,
+    marginHorizontal: 14,
     marginBottom: 14,
     paddingVertical: 10,
-    backgroundColor: "#151824",
     borderRadius: 28,
     borderWidth: 1,
-    borderColor: "#ffffff1a",
     elevation: 12,
   },
-  item: { flex: 1, alignItems: "center" },
-  label: { color: "#9a9dab", fontSize: 12, marginTop: 4, fontWeight: "600" },
-  labelActive: { color: "#ff3048" },
-  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: "#ff3048", marginTop: 4 },
+  item: { flex: 1, alignItems: "center", paddingHorizontal: 2 },
+  label: { fontSize: 11, marginTop: 4, fontWeight: "600" },
+  dot: {
+    width: 5,
+    height: 5,
+    borderRadius: 3,
+    backgroundColor: "#ff3048",
+    marginTop: 4,
+  },
 });
