@@ -71,6 +71,11 @@ export default function AdminPanel({ onRefresh }) {
   const [savingEpisode, setSavingEpisode] = useState(false);
 
   const scroll = useRef(null);
+  const selectedSeriesIdRef = useRef(null);
+
+  useEffect(() => {
+    selectedSeriesIdRef.current = selectedSeries?.id || null;
+  }, [selectedSeries]);
 
   const activeUsers = users.filter((u) => !u.blocked);
   const blockedUsers = users.filter((u) => Boolean(u.blocked));
@@ -81,47 +86,60 @@ export default function AdminPanel({ onRefresh }) {
       return;
     }
     setLoadingEpisodes(true);
-    const { data, error } = await supabase
-      .from("episodes")
-      .select("*")
-      .eq("movie_id", seriesId)
-      .order("season_number", { ascending: true })
-      .order("episode_number", { ascending: true });
-    setLoadingEpisodes(false);
-    if (error) {
-      return Alert.alert("Xato", error.message);
+    try {
+      const { data, error } = await supabase
+        .from("episodes")
+        .select("*")
+        .eq("movie_id", seriesId)
+        .order("season_number", { ascending: true })
+        .order("episode_number", { ascending: true });
+      if (error) {
+        Alert.alert("Xato", error.message);
+        return;
+      }
+      setEpisodes(data || []);
+    } catch (e) {
+      Alert.alert("Xato", e.message);
+    } finally {
+      setLoadingEpisodes(false);
     }
-    setEpisodes(data || []);
   }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
-    const [m, u, c] = await Promise.all([
-      supabase.from("movies").select("*").order("created_at", { ascending: false }),
-      supabase.from("profiles").select("*"),
-      supabase.from("complaints").select("*").order("created_at", { ascending: false }),
-    ]);
-    setLoading(false);
+    try {
+      const [m, u, c] = await Promise.all([
+        supabase.from("movies").select("*").order("created_at", { ascending: false }),
+        supabase.from("profiles").select("*"),
+        supabase.from("complaints").select("*").order("created_at", { ascending: false }),
+      ]);
 
-    if (m.error || u.error || c.error) {
-      Alert.alert("Xato", (m.error || u.error || c.error).message);
-    }
-    const list = m.data || [];
-    setMovies(list);
-    setUsers(u.data || []);
-    setComplaints(c.data || []);
-
-    if (selectedSeries) {
-      const fresh = list.find((item) => item.id === selectedSeries.id);
-      if (fresh) {
-        setSelectedSeries(fresh);
-        loadEpisodes(fresh.id);
-      } else {
-        setSelectedSeries(null);
-        setEpisodes([]);
+      if (m.error || u.error || c.error) {
+        Alert.alert("Xato", (m.error || u.error || c.error).message);
       }
+
+      const list = m.data || [];
+      setMovies(list);
+      setUsers(u.data || []);
+      setComplaints(c.data || []);
+
+      const activeId = selectedSeriesIdRef.current;
+      if (activeId) {
+        const fresh = list.find((item) => item.id === activeId);
+        if (fresh) {
+          setSelectedSeries(fresh);
+          loadEpisodes(fresh.id);
+        } else {
+          setSelectedSeries(null);
+          setEpisodes([]);
+        }
+      }
+    } catch (e) {
+      Alert.alert("Xato", e.message);
+    } finally {
+      setLoading(false);
     }
-  }, [loadEpisodes, selectedSeries]);
+  }, [loadEpisodes]);
 
   useEffect(() => {
     load();
@@ -218,45 +236,50 @@ export default function AdminPanel({ onRefresh }) {
     }
 
     setSaving(true);
-    const row = {
-      title,
-      description: form.description.trim() || null,
-      poster_url: form.poster_url.trim() || null,
-      video_url: form.video_url.trim() || null,
-      release_year: releaseYear,
-      is_series: Boolean(form.is_series),
-      genres: form.genres
-        .split(",")
-        .map((g) => g.trim())
-        .filter(Boolean),
-    };
+    try {
+      const row = {
+        title,
+        description: form.description.trim() || null,
+        poster_url: form.poster_url.trim() || null,
+        video_url: form.video_url.trim() || null,
+        release_year: releaseYear,
+        is_series: Boolean(form.is_series),
+        genres: form.genres
+          .split(",")
+          .map((g) => g.trim())
+          .filter(Boolean),
+      };
 
-    const { data: savedData, error } = editId
-      ? await supabase.from("movies").update(row).eq("id", editId).select().single()
-      : await supabase.from("movies").insert({ ...row, published: true }).select().single();
+      const { data: savedData, error } = editId
+        ? await supabase.from("movies").update(row).eq("id", editId).select().single()
+        : await supabase.from("movies").insert({ ...row, published: true }).select().single();
 
-    setSaving(false);
-    if (error) {
-      return Alert.alert("Saqlanmadi", error.message);
+      if (error) {
+        return Alert.alert("Saqlanmadi", error.message);
+      }
+
+      Alert.alert(
+        "Tayyor",
+        editId
+          ? "O'zgarish saqlandi."
+          : form.is_series
+          ? "Serial qo'shildi. Endi qismlarini qo'shishingiz mumkin."
+          : "Kino qo'shildi."
+      );
+
+      if (form.is_series && savedData) {
+        setSelectedSeries(savedData);
+        loadEpisodes(savedData.id);
+      }
+
+      reset();
+      load();
+      onRefresh?.();
+    } catch (e) {
+      Alert.alert("Xato", e.message);
+    } finally {
+      setSaving(false);
     }
-
-    Alert.alert(
-      "Tayyor",
-      editId
-        ? "O'zgarish saqlandi."
-        : form.is_series
-        ? "Serial qo'shildi. Endi qismlarini qo'shishingiz mumkin."
-        : "Kino qo'shildi."
-    );
-
-    if (form.is_series && savedData) {
-      setSelectedSeries(savedData);
-      loadEpisodes(savedData.id);
-    }
-
-    reset();
-    load();
-    onRefresh?.();
   }
 
   async function addEpisode() {
@@ -278,27 +301,32 @@ export default function AdminPanel({ onRefresh }) {
     }
 
     setSavingEpisode(true);
-    const { error } = await supabase.from("episodes").insert({
-      movie_id: selectedSeries.id,
-      season_number: seasonNum,
-      episode_number: episodeNum,
-      title: epTitle,
-      video_url: epVideo,
-    });
-    setSavingEpisode(false);
+    try {
+      const { error } = await supabase.from("episodes").insert({
+        movie_id: selectedSeries.id,
+        season_number: seasonNum,
+        episode_number: episodeNum,
+        title: epTitle,
+        video_url: epVideo,
+      });
 
-    if (error) {
-      return Alert.alert("Xato", error.message);
+      if (error) {
+        return Alert.alert("Xato", error.message);
+      }
+
+      setEpForm({
+        season_number: String(seasonNum),
+        episode_number: String(episodeNum + 1),
+        title: `${episodeNum + 1}-qism`,
+        video_url: "",
+      });
+      loadEpisodes(selectedSeries.id);
+      Alert.alert("Tayyor", "Yangi qism qo'shildi.");
+    } catch (e) {
+      Alert.alert("Xato", e.message);
+    } finally {
+      setSavingEpisode(false);
     }
-
-    setEpForm({
-      season_number: String(seasonNum),
-      episode_number: String(episodeNum + 1),
-      title: `${episodeNum + 1}-qism`,
-      video_url: "",
-    });
-    loadEpisodes(selectedSeries.id);
-    Alert.alert("Tayyor", "Yangi qism qo'shildi.");
   }
 
   function deleteEpisode(ep) {
@@ -364,26 +392,30 @@ export default function AdminPanel({ onRefresh }) {
   async function toggleBlock(user, nextBlocked) {
     if (busyUserId) return;
     setBusyUserId(user.id);
+    try {
+      const { error } = await supabase
+        .from("profiles")
+        .update({ blocked: nextBlocked })
+        .eq("id", user.id);
 
-    const { error } = await supabase
-      .from("profiles")
-      .update({ blocked: nextBlocked })
-      .eq("id", user.id);
+      if (error) {
+        return Alert.alert("Xato", error.message);
+      }
 
-    setBusyUserId(null);
-    if (error) {
-      return Alert.alert("Xato", error.message);
+      setUsers((prev) =>
+        prev.map((item) =>
+          item.id === user.id ? { ...item, blocked: nextBlocked } : item
+        )
+      );
+      Alert.alert(
+        "Tayyor",
+        nextBlocked ? "Foydalanuvchi bloklandi." : "Foydalanuvchi blokdan chiqarildi."
+      );
+    } catch (e) {
+      Alert.alert("Xato", e.message);
+    } finally {
+      setBusyUserId(null);
     }
-
-    setUsers((prev) =>
-      prev.map((item) =>
-        item.id === user.id ? { ...item, blocked: nextBlocked } : item
-      )
-    );
-    Alert.alert(
-      "Tayyor",
-      nextBlocked ? "Foydalanuvchi bloklandi." : "Foydalanuvchi blokdan chiqarildi."
-    );
   }
 
   function confirmToggleBlock(user, nextBlocked) {
