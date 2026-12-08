@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   ActivityIndicator,
   Alert,
+  Linking,
+  Modal,
   ScrollView,
   StyleSheet,
   Text,
@@ -13,6 +15,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { supabase } from "./src/supabase";
 
+const FREE_EPISODE_LIMIT = 3;
+
 export default function MovieWatchScreen({
   movie,
   user,
@@ -20,6 +24,7 @@ export default function MovieWatchScreen({
   lang = "uz",
   darkMode = true,
   onBack,
+  onOpenPremium,
 }) {
   const [likes, setLikes] = useState(0);
   const [dislikes, setDislikes] = useState(0);
@@ -31,16 +36,25 @@ export default function MovieWatchScreen({
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
 
+  // Seriallar uchun holatlar
   const [episodes, setEpisodes] = useState([]);
   const [loadingEpisodes, setLoadingEpisodes] = useState(false);
   const [selectedSeason, setSelectedSeason] = useState(1);
   const [activeEpisode, setActiveEpisode] = useState(null);
 
+  // Premium holati va shaffof oyna
+  const [showPremiumModal, setShowPremiumModal] = useState(false);
+  const [premiumReason, setPremiumReason] = useState("movie_half"); // "movie_half" | "series_ep"
+
   const resumeAppliedRef = useRef(false);
   const savedProgressRef = useRef(0);
+  const savedDurationRef = useRef(0);
   const lastSavedSecRef = useRef(0);
+  const movieLockTriggeredRef = useRef(false);
 
+  const isPremium = Boolean(profile?.is_premium || profile?.role === "admin");
   const isRu = lang === "ru";
+
   const t = {
     back: isRu ? "Назад" : "Orqaga",
     noVideo: isRu ? "Видео ещё не добавлено." : "Video havolasi hali qo'shilmagan.",
@@ -58,14 +72,62 @@ export default function MovieWatchScreen({
       ? "Серии пока не добавлены."
       : "Bu serialga hali qismlar qo'shilmagan.",
     playingNow: isRu ? "Сейчас играет:" : "Hozir ijro etilmoqda:",
+    vipBadge: "PREMIUM VIP",
+    modalTitle: isRu ? "Требуется Premium" : "Premium talab etiladi",
+    modalHalfDesc: isRu
+      ? "Вы досмотрели половину фильма. Чтобы смотреть дальше и продолжить с этого момента, подключите Premium."
+      : "Filmning yarmiga yetib keldingiz. Davomini ko‘rish va chiqib qayta kirganda ham shu joydan davom etish uchun Premium ulang.",
+    modalEpDesc: isRu
+      ? "Бесплатно доступны первые 3 серии. Для просмотра 4-й серии и следующих нужен Premium."
+      : "Dastlabki 3 ta qism bepul. 3-qismdan keyingi qismlarni ko‘rish uchun Premium talab etiladi.",
+    benefit1: isRu
+      ? "Продолжение фильмов после середины без ограничений"
+      : "Kinolarni yarmidan keyin ham uzluksiz ko‘rish",
+    benefit2: isRu
+      ? "Все серии сериалов после 3-й серии"
+      : "Seriallarning 3-qismdan keyingi barcha qismlari",
+    benefit3: isRu
+      ? "Быстрый доступ ко всем новинкам"
+      : "Barcha yangiliklarga to‘liq kirish",
+    getPremium: isRu ? "Подключить Premium" : "Premium olish",
+    closeModal: isRu ? "Позже" : "Keyinroq",
+    lockedTag: isRu ? "VIP" : "VIP",
   };
 
-  const currentVideoUrl = activeEpisode?.video_url || movie?.video_url || null;
+  const openPremiumGate = useCallback(
+    (reason) => {
+      if (isPremium) return;
+      setPremiumReason(reason);
+      setShowPremiumModal(true);
+      try {
+        player?.pause?.();
+      } catch (_) {}
+    },
+    [isPremium, player]
+  );
+
+  const isEpisodeLocked = useCallback(
+    (ep) => {
+      if (!ep || isPremium) return false;
+      return Number(ep.episode_number || 1) > FREE_EPISODE_LIMIT;
+    },
+    [isPremium]
+  );
+
+  const currentVideoUrl = useMemo(() => {
+    if (movie?.is_series) {
+      if (!activeEpisode?.video_url) return null;
+      if (isEpisodeLocked(activeEpisode)) return null;
+      return activeEpisode.video_url;
+    }
+    return movie?.video_url || null;
+  }, [activeEpisode, isEpisodeLocked, movie?.is_series, movie?.video_url]);
 
   const player = useVideoPlayer(currentVideoUrl, (p) => {
     p.loop = false;
   });
 
+  // Serial qismlarini yuklash
   const loadEpisodes = useCallback(async () => {
     if (!movie?.is_series || !movie?.id) {
       setEpisodes([]);
@@ -106,8 +168,13 @@ export default function MovieWatchScreen({
     );
   }, [episodes, selectedSeason]);
 
+  // Oddiy kino uchun davom ettirish vaqti va 50% limitini tekshirish
   const loadWatchProgress = useCallback(async () => {
+    movieLockTriggeredRef.current = false;
+    setShowPremiumModal(false);
+
     if (!user?.id || !movie?.id || movie?.is_series) return;
+
     const { data, error } = await supabase
       .from("watch_progress")
       .select("progress_seconds, duration_seconds")
@@ -118,6 +185,8 @@ export default function MovieWatchScreen({
     if (!error && data?.progress_seconds > 0) {
       const dur = Number(data.duration_seconds || 0);
       const sec = Number(data.progress_seconds || 0);
+      savedDurationRef.current = dur;
+
       if (dur > 0 && sec >= dur * 0.95) {
         savedProgressRef.current = 0;
       } else {
@@ -125,23 +194,30 @@ export default function MovieWatchScreen({
       }
     } else {
       savedProgressRef.current = 0;
+      savedDurationRef.current = 0;
     }
     resumeAppliedRef.current = false;
   }, [movie?.id, movie?.is_series, user?.id]);
 
+  // Joriy ko'rish vaqtini watch_progress jadvaliga saqlash
   const saveWatchProgress = useCallback(
     async (force = false) => {
-      if (!user?.id || !movie?.id || !player) return;
+      if (!user?.id || !movie?.id || movie?.is_series || !player) return;
 
       const currentSec = Math.floor(Number(player.currentTime || 0));
-      const durationSec = Math.floor(Number(player.duration || 0));
+      const durationSec = Math.floor(
+        Number(player.duration || savedDurationRef.current || 0)
+      );
 
       if (currentSec <= 0) return;
-      if (!force && Math.abs(currentSec - lastSavedSecRef.current) < 10) {
+      if (!force && Math.abs(currentSec - lastSavedSecRef.current) < 5) {
         return;
       }
 
       lastSavedSecRef.current = currentSec;
+      if (durationSec > 0) {
+        savedDurationRef.current = durationSec;
+      }
 
       await supabase.from("watch_progress").upsert(
         {
@@ -154,9 +230,10 @@ export default function MovieWatchScreen({
         { onConflict: "user_id,movie_id" }
       );
     },
-    [movie?.id, player, user?.id]
+    [movie?.id, movie?.is_series, player, user?.id]
   );
 
+  // Saqlangan vaqtga o'tkazish yoki 50% dan o'tgan bo'lsa darhol Premium chiqarish
   useEffect(() => {
     if (!player || resumeAppliedRef.current || movie?.is_series) return;
 
@@ -165,29 +242,70 @@ export default function MovieWatchScreen({
         clearInterval(interval);
         return;
       }
+
+      const dur = Number(player.duration || savedDurationRef.current || 0);
       const targetSec = savedProgressRef.current;
-      if (targetSec > 2 && Number(player.duration || 0) > 0) {
-        try {
-          player.currentTime = targetSec;
+
+      if (dur > 0) {
+        const halfSec = dur * 0.5;
+        if (!isPremium && targetSec >= halfSec) {
+          try {
+            player.currentTime = Math.floor(halfSec);
+            player.pause?.();
+          } catch (_) {}
+          resumeAppliedRef.current = true;
+          movieLockTriggeredRef.current = true;
+          openPremiumGate("movie_half");
+          clearInterval(interval);
+          return;
+        }
+
+        if (targetSec > 2) {
+          try {
+            player.currentTime = targetSec;
+            resumeAppliedRef.current = true;
+            clearInterval(interval);
+          } catch (_) {}
+        } else {
           resumeAppliedRef.current = true;
           clearInterval(interval);
-        } catch (_) {}
+        }
       }
     }, 500);
 
     return () => clearInterval(interval);
-  }, [player, movie?.id, movie?.is_series]);
+  }, [isPremium, movie?.id, movie?.is_series, openPremiumGate, player]);
 
+  // Har 5 soniyada vaqt saqlash va oddiy kinoda yarimiga (50%) yetganda Premium so'rash
   useEffect(() => {
     const timer = setInterval(() => {
+      if (!movie?.is_series && player && !isPremium) {
+        const currentSec = Number(player.currentTime || 0);
+        const dur = Number(player.duration || savedDurationRef.current || 0);
+        if (dur > 0 && currentSec >= dur * 0.5) {
+          const halfSec = Math.floor(dur * 0.5);
+          try {
+            player.currentTime = halfSec;
+            player.pause?.();
+          } catch (_) {}
+          lastSavedSecRef.current = halfSec;
+          saveWatchProgress(true);
+          if (!movieLockTriggeredRef.current) {
+            movieLockTriggeredRef.current = true;
+            openPremiumGate("movie_half");
+          }
+          return;
+        }
+      }
+
       saveWatchProgress(false);
-    }, 10000);
+    }, 5000);
 
     return () => {
       clearInterval(timer);
       saveWatchProgress(true);
     };
-  }, [saveWatchProgress]);
+  }, [isPremium, movie?.is_series, openPremiumGate, player, saveWatchProgress]);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -237,6 +355,12 @@ export default function MovieWatchScreen({
   function handleSelectEpisode(ep) {
     lastSavedSecRef.current = 0;
     setActiveEpisode(ep);
+
+    if (isEpisodeLocked(ep)) {
+      openPremiumGate("series_ep");
+    } else {
+      setShowPremiumModal(false);
+    }
   }
 
   async function toggleFavorite() {
@@ -326,6 +450,25 @@ export default function MovieWatchScreen({
     if (onBack) onBack();
   }
 
+  function handleGetPremiumPress() {
+    setShowPremiumModal(false);
+    if (onOpenPremium) {
+      onOpenPremium();
+      return;
+    }
+    Alert.alert(
+      t.modalTitle,
+      "Premium faollashtirish uchun administrator bilan bog'laning.",
+      [
+        {
+          text: "Telegram admin",
+          onPress: () => Linking.openURL("https://t.me/serifilm_admin"),
+        },
+        { text: "OK" },
+      ]
+    );
+  }
+
   const bg = darkMode ? "#080a12" : "#ffffff";
   const cardBg = darkMode ? "#151824" : "#f2f4f8";
   const textCol = darkMode ? "#ffffff" : "#111318";
@@ -342,6 +485,8 @@ export default function MovieWatchScreen({
   const likeGlassBorder = "rgba(68, 224, 134, 0.65)";
   const dislikeGlassBg = "rgba(255, 48, 72, 0.28)";
   const dislikeGlassBorder = "rgba(255, 110, 127, 0.7)";
+
+  const activeLocked = movie?.is_series && isEpisodeLocked(activeEpisode);
 
   return (
     <View style={[s.screen, { backgroundColor: bg }]}>
@@ -385,7 +530,17 @@ export default function MovieWatchScreen({
         />
       ) : (
         <View style={[s.video, s.noVideo, { backgroundColor: cardBg }]}>
-          <Text style={{ color: subCol }}>{t.noVideo}</Text>
+          {activeLocked ? (
+            <TouchableOpacity
+              onPress={() => openPremiumGate("series_ep")}
+              style={s.lockedBannerBtn}
+            >
+              <Ionicons name="diamond" size={24} color="#ffd166" />
+              <Text style={s.lockedBannerText}>{t.modalTitle}</Text>
+            </TouchableOpacity>
+          ) : (
+            <Text style={{ color: subCol }}>{t.noVideo}</Text>
+          )}
         </View>
       )}
 
@@ -463,6 +618,7 @@ export default function MovieWatchScreen({
                 <View style={s.episodesGrid}>
                   {seasonEpisodes.map((ep) => {
                     const isPlaying = activeEpisode?.id === ep.id;
+                    const locked = isEpisodeLocked(ep);
                     return (
                       <TouchableOpacity
                         key={ep.id}
@@ -474,9 +630,17 @@ export default function MovieWatchScreen({
                         ]}
                       >
                         <Ionicons
-                          name={isPlaying ? "play-circle" : "play-outline"}
+                          name={
+                            locked
+                              ? "diamond"
+                              : isPlaying
+                              ? "play-circle"
+                              : "play-outline"
+                          }
                           size={18}
-                          color={isPlaying ? "#fff" : "#ff3048"}
+                          color={
+                            locked ? "#ffd166" : isPlaying ? "#fff" : "#ff3048"
+                          }
                         />
                         <Text
                           numberOfLines={1}
@@ -488,6 +652,11 @@ export default function MovieWatchScreen({
                           {ep.episode_number}
                           {t.episodeLabel} • {ep.title}
                         </Text>
+                        {locked && (
+                          <View style={s.vipPill}>
+                            <Text style={s.vipPillText}>{t.lockedTag}</Text>
+                          </View>
+                        )}
                       </TouchableOpacity>
                     );
                   })}
@@ -642,6 +811,60 @@ export default function MovieWatchScreen({
           })
         )}
       </ScrollView>
+
+      {/* Shaffof Premium oynasi */}
+      <Modal
+        visible={showPremiumModal && !isPremium}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowPremiumModal(false)}
+      >
+        <View style={s.premiumBackdrop}>
+          <View style={s.premiumGlassCard}>
+            <View style={s.vipBadgeRow}>
+              <Ionicons name="diamond" size={16} color="#ffd166" />
+              <Text style={s.vipBadgeText}>{t.vipBadge}</Text>
+            </View>
+
+            <Text style={s.premiumTitle}>{t.modalTitle}</Text>
+            <Text style={s.premiumDesc}>
+              {premiumReason === "series_ep" ? t.modalEpDesc : t.modalHalfDesc}
+            </Text>
+
+            <View style={s.benefitList}>
+              <View style={s.benefitItem}>
+                <Ionicons name="checkmark-circle" size={18} color="#6ef2a5" />
+                <Text style={s.benefitText}>{t.benefit1}</Text>
+              </View>
+              <View style={s.benefitItem}>
+                <Ionicons name="checkmark-circle" size={18} color="#6ef2a5" />
+                <Text style={s.benefitText}>{t.benefit2}</Text>
+              </View>
+              <View style={s.benefitItem}>
+                <Ionicons name="checkmark-circle" size={18} color="#6ef2a5" />
+                <Text style={s.benefitText}>{t.benefit3}</Text>
+              </View>
+            </View>
+
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={handleGetPremiumPress}
+              style={s.premiumPrimaryBtn}
+            >
+              <Ionicons name="sparkles" size={18} color="#fff" />
+              <Text style={s.premiumPrimaryText}>{t.getPremium}</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              activeOpacity={0.8}
+              onPress={() => setShowPremiumModal(false)}
+              style={s.premiumGhostBtn}
+            >
+              <Text style={s.premiumGhostText}>{t.closeModal}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -692,6 +915,21 @@ const s = StyleSheet.create({
   },
   video: { width: "100%", height: 220, backgroundColor: "#000" },
   noVideo: { alignItems: "center", justifyContent: "center" },
+  lockedBannerBtn: {
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    borderRadius: 16,
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 209, 102, 0.45)",
+  },
+  lockedBannerText: {
+    color: "#fff",
+    fontWeight: "800",
+    fontSize: 15,
+  },
   heading: { fontSize: 22, fontWeight: "800" },
   meta: { fontSize: 13, marginTop: 4 },
   desc: { fontSize: 14, marginTop: 8, lineHeight: 20 },
@@ -727,6 +965,19 @@ const s = StyleSheet.create({
     flex: 1,
     fontWeight: "700",
     fontSize: 14,
+  },
+  vipPill: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+    backgroundColor: "rgba(255, 209, 102, 0.18)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 209, 102, 0.55)",
+  },
+  vipPillText: {
+    color: "#ffd166",
+    fontSize: 11,
+    fontWeight: "800",
   },
   reactionRow: { flexDirection: "row", gap: 12, marginTop: 18 },
   glassReactionBtn: {
@@ -827,5 +1078,92 @@ const s = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     opacity: 0.92,
+  },
+  premiumBackdrop: {
+    flex: 1,
+    backgroundColor: "rgba(5, 7, 15, 0.72)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 20,
+  },
+  premiumGlassCard: {
+    width: "100%",
+    borderRadius: 26,
+    padding: 22,
+    backgroundColor: "rgba(24, 28, 46, 0.86)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.2)",
+  },
+  vipBadgeRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 12,
+    backgroundColor: "rgba(255, 209, 102, 0.16)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 209, 102, 0.45)",
+    marginBottom: 12,
+  },
+  vipBadgeText: {
+    color: "#ffd166",
+    fontSize: 12,
+    fontWeight: "800",
+    letterSpacing: 0.6,
+  },
+  premiumTitle: {
+    color: "#ffffff",
+    fontSize: 22,
+    fontWeight: "800",
+  },
+  premiumDesc: {
+    color: "rgba(255, 255, 255, 0.78)",
+    fontSize: 14,
+    lineHeight: 21,
+    marginTop: 8,
+  },
+  benefitList: {
+    marginTop: 16,
+    gap: 10,
+  },
+  benefitItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  benefitText: {
+    flex: 1,
+    color: "#f1f4ff",
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  premiumPrimaryBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    marginTop: 22,
+    paddingVertical: 14,
+    borderRadius: 16,
+    backgroundColor: "rgba(255, 48, 72, 0.92)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 155, 168, 0.55)",
+  },
+  premiumPrimaryText: {
+    color: "#ffffff",
+    fontSize: 15,
+    fontWeight: "800",
+  },
+  premiumGhostBtn: {
+    alignItems: "center",
+    paddingVertical: 12,
+    marginTop: 8,
+  },
+  premiumGhostText: {
+    color: "rgba(255, 255, 255, 0.68)",
+    fontSize: 14,
+    fontWeight: "700",
   },
 });
