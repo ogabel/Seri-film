@@ -22,6 +22,7 @@ import SearchScreen from "./SearchScreen";
 import FavoritesScreen from "./FavoritesScreen";
 import SettingsScreen from "./SettingsScreen";
 import MovieWatchScreen from "./MovieWatchScreen";
+import PremiumScreen from "./PremiumScreen";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -85,6 +86,7 @@ export default function App() {
   const [selectedMovie, setSelectedMovie] = useState(null);
   const [favoritesRefreshKey, setFavoritesRefreshKey] = useState(0);
   const [showSettings, setShowSettings] = useState(false);
+  const [premiumVisible, setPremiumVisible] = useState(false);
   const [lang, setLang] = useState("uz");
   const [darkMode, setDarkMode] = useState(true);
   const [busy, setBusy] = useState(true);
@@ -108,6 +110,7 @@ export default function App() {
     logout: isRu ? "Выйти" : "Chiqish",
     profileTitle: isRu ? "Профиль" : "Profil",
     settingsBtn: isRu ? "Настройки" : "Sozlamalar",
+    premiumBtn: "Premium",
     adminBtn: isRu ? "Админ-панель" : "Admin panel",
     originalTag: "SERI FILM ORIGINAL",
     bannerHeadline: isRu ? "Открой\nновый мир." : "Yangi olamni\nkashf et.",
@@ -142,9 +145,20 @@ export default function App() {
       setMovies([]);
       setSelectedMovie(null);
       setShowSettings(false);
+      setPremiumVisible(false);
       setCheckingProfile(false);
     }
   }, [session]);
+
+  async function refreshProfile() {
+    if (!session?.user?.id) return;
+    const { data: p } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", session.user.id)
+      .maybeSingle();
+    if (p) setProfile(p);
+  }
 
   async function loadProfileAndMovies() {
     setCheckingProfile(true);
@@ -293,6 +307,7 @@ export default function App() {
           profile={profile}
           lang={lang}
           darkMode={darkMode}
+          onOpenPremium={() => setPremiumVisible(true)}
           onBack={() => {
             setSelectedMovie(null);
             setFavoritesRefreshKey((k) => k + 1);
@@ -348,6 +363,11 @@ export default function App() {
               title={t.settingsBtn}
               onPress={() => setShowSettings(true)}
               secondary
+              darkMode={darkMode}
+            />
+            <GlassButton
+              title={t.premiumBtn}
+              onPress={() => setPremiumVisible(true)}
               darkMode={darkMode}
             />
             {profile?.role === "admin" && (
@@ -440,6 +460,15 @@ export default function App() {
           )}
         </ScrollView>
       )}
+
+      <PremiumScreen
+        visible={premiumVisible}
+        onClose={() => setPremiumVisible(false)}
+        profile={profile}
+        onPremiumActivated={refreshProfile}
+        darkMode={darkMode}
+        lang={lang}
+      />
 
       {!selectedMovie && (
         <TabBar

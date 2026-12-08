@@ -62,6 +62,8 @@ export default function AdminPanel({ onRefresh }) {
   const [uploadingVideo, setUploadingVideo] = useState(false);
   const [uploadingEpisodeVideo, setUploadingEpisodeVideo] = useState(false);
   const [busyUserId, setBusyUserId] = useState(null);
+  const [generatingCode, setGeneratingCode] = useState(false);
+  const [lastGeneratedCode, setLastGeneratedCode] = useState("");
 
   // Seriallar qismlari (episodes) holatlari
   const [selectedSeries, setSelectedSeries] = useState(null);
@@ -434,6 +436,60 @@ export default function AdminPanel({ onRefresh }) {
     );
   }
 
+  async function togglePremium(user, nextPremium) {
+    if (busyUserId) return;
+    setBusyUserId(user.id);
+    try {
+      const { error } = await supabase
+        .from("profiles")
+        .update({ is_premium: nextPremium })
+        .eq("id", user.id);
+
+      if (error) {
+        return Alert.alert("Xato", error.message);
+      }
+
+      setUsers((prev) =>
+        prev.map((item) =>
+          item.id === user.id ? { ...item, is_premium: nextPremium } : item
+        )
+      );
+      Alert.alert(
+        "Tayyor",
+        nextPremium
+          ? "Foydalanuvchiga Premium berildi."
+          : "Foydalanuvchidan Premium olib tashlandi."
+      );
+    } catch (e) {
+      Alert.alert("Xato", e.message);
+    } finally {
+      setBusyUserId(null);
+    }
+  }
+
+  async function generatePremiumCode() {
+    if (generatingCode) return;
+    setGeneratingCode(true);
+    try {
+      const rand = Math.random().toString(36).substring(2, 7).toUpperCase();
+      const newCode = `SERI-${rand}`;
+      const { error } = await supabase
+        .from("premium_codes")
+        .insert({ code: newCode });
+
+      if (error) {
+        return Alert.alert("Xato", error.message);
+      }
+
+      setLastGeneratedCode(newCode);
+      Alert.alert("Yangi kod yaratildi", `Kod: ${newCode}`);
+    } catch (e) {
+      Alert.alert("Xato", e.message);
+    } finally {
+      setGeneratingCode(false);
+    }
+  }
+
   function deleteComplaint(item) {
     Alert.alert("Shikoyat o'chirilsinmi?", item.message, [
       { text: "Yo'q", style: "cancel" },
@@ -451,6 +507,7 @@ export default function AdminPanel({ onRefresh }) {
 
   function renderUserCard(u, isBlockedList) {
     const isBusy = busyUserId === u.id;
+    const isUserPremium = Boolean(u.is_premium);
     return (
       <View key={u.id} style={s.card}>
         <Text style={s.name}>
@@ -458,6 +515,18 @@ export default function AdminPanel({ onRefresh }) {
         </Text>
         {u.email ? <Text style={s.sub}>{u.email}</Text> : null}
         <Text style={s.sub}>Rol: {u.role || "user"}</Text>
+        <Text
+          style={[
+            s.sub,
+            {
+              color: isUserPremium ? "#ffd166" : "#9a9dab",
+              fontWeight: "700",
+            },
+          ]}
+        >
+          Profil: {isUserPremium ? "Premium" : "Oddiy user"}
+        </Text>
+
         <View style={s.row}>
           {isBlockedList ? (
             <Button
@@ -471,6 +540,20 @@ export default function AdminPanel({ onRefresh }) {
               title={isBusy ? "Bajarilmoqda..." : "Bloklash"}
               disabled={isBusy}
               onPress={() => confirmToggleBlock(u, true)}
+            />
+          )}
+
+          {isUserPremium ? (
+            <Button
+              title={isBusy ? "Bajarilmoqda..." : "Premiumni olib tashlash"}
+              disabled={isBusy}
+              onPress={() => togglePremium(u, false)}
+            />
+          ) : (
+            <Button
+              title={isBusy ? "Bajarilmoqda..." : "Premium berish"}
+              disabled={isBusy}
+              onPress={() => togglePremium(u, true)}
             />
           )}
         </View>
@@ -675,11 +758,26 @@ export default function AdminPanel({ onRefresh }) {
           ))}
         </>
       ) : page === "users" ? (
-        activeUsers.length > 0 ? (
-          activeUsers.map((u) => renderUserCard(u, false))
-        ) : (
-          <Text style={s.sub}>Faol foydalanuvchilar yo'q.</Text>
-        )
+        <>
+          <Button
+            red
+            title={generatingCode ? "Kod yaratilmoqda..." : "Yangi Premium kod yaratish"}
+            disabled={generatingCode}
+            onPress={generatePremiumCode}
+          />
+          {lastGeneratedCode ? (
+            <View style={s.codeBox}>
+              <Text style={s.codeLabel}>Oxirgi yaratilgan kod:</Text>
+              <Text style={s.codeValue}>{lastGeneratedCode}</Text>
+            </View>
+          ) : null}
+
+          {activeUsers.length > 0 ? (
+            activeUsers.map((u) => renderUserCard(u, false))
+          ) : (
+            <Text style={s.sub}>Faol foydalanuvchilar yo'q.</Text>
+          )}
+        </>
       ) : page === "blocked" ? (
         blockedUsers.length > 0 ? (
           blockedUsers.map((u) => renderUserCard(u, true))
@@ -735,6 +833,20 @@ const s = StyleSheet.create({
     padding: 12,
     marginTop: 10,
   },
+  codeBox: {
+    borderWidth: 1,
+    borderColor: "rgba(255, 209, 102, 0.5)",
+    backgroundColor: "rgba(255, 209, 102, 0.12)",
+    borderRadius: 14,
+    padding: 12,
+    marginTop: 6,
+    marginBottom: 8,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  codeLabel: { color: "#ffd166", fontWeight: "700", fontSize: 13 },
+  codeValue: { color: "#fff", fontWeight: "900", fontSize: 16, letterSpacing: 1 },
   seriesBox: {
     borderWidth: 1,
     borderColor: "#ff304888",

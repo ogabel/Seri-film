@@ -462,7 +462,7 @@ export default function MovieWatchScreen({
       [
         {
           text: "Telegram admin",
-          onPress: () => Linking.openURL("https://t.me/serifilm_admin"),
+          onPress: () => Linking.openURL("https://t.me/Maxsudov9657"),
         },
         { text: "OK" },
       ]
