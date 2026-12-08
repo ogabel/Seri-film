@@ -12,6 +12,8 @@ import {
 import { supabase } from "./src/supabase";
 import * as ImagePicker from "expo-image-picker";
 
+const CODE_TTL_SECONDS = 300; // 5 daqiqa
+
 const EMPTY = {
   title: "",
   description: "",
@@ -50,6 +52,12 @@ function Button({ title, onPress, red, disabled }) {
   );
 }
 
+function formatTimer(sec) {
+  const m = Math.floor(sec / 60);
+  const r = sec % 60;
+  return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+}
+
 export default function AdminPanel({ onRefresh }) {
   const [page, setPage] = useState("movies");
   const [form, setForm] = useState(EMPTY);
@@ -62,8 +70,11 @@ export default function AdminPanel({ onRefresh }) {
   const [uploadingVideo, setUploadingVideo] = useState(false);
   const [uploadingEpisodeVideo, setUploadingEpisodeVideo] = useState(false);
   const [busyUserId, setBusyUserId] = useState(null);
+
+  // 5 daqiqalik Premium kod holatlari
   const [generatingCode, setGeneratingCode] = useState(false);
-  const [lastGeneratedCode, setLastGeneratedCode] = useState("");
+  const [activeCode, setActiveCode] = useState("");
+  const [secondsLeft, setSecondsLeft] = useState(0);
 
   // Seriallar qismlari (episodes) holatlari
   const [selectedSeries, setSelectedSeries] = useState(null);
@@ -74,6 +85,7 @@ export default function AdminPanel({ onRefresh }) {
 
   const scroll = useRef(null);
   const selectedSeriesIdRef = useRef(null);
+  const prevPremiumIdsRef = useRef(new Set());
 
   useEffect(() => {
     selectedSeriesIdRef.current = selectedSeries?.id || null;
@@ -121,9 +133,24 @@ export default function AdminPanel({ onRefresh }) {
       }
 
       const list = m.data || [];
+      const userList = u.data || [];
       setMovies(list);
-      setUsers(u.data || []);
+      setUsers(userList);
       setComplaints(c.data || []);
+
+      // Agar biror foydalanuvchi kod orqali Premium olgan bo'lsa, kod ekrandan yo'qolsin
+      const currentPremiumIds = new Set(
+        userList.filter((item) => Boolean(item.is_premium)).map((item) => item.id)
+      );
+      const newlyActivated = Array.from(currentPremiumIds).some(
+        (id) => !prevPremiumIdsRef.current.has(id)
+      );
+      prevPremiumIdsRef.current = currentPremiumIds;
+
+      if (newlyActivated && activeCode) {
+        setActiveCode("");
+        setSecondsLeft(0);
+      }
 
       const activeId = selectedSeriesIdRef.current;
       if (activeId) {
@@ -141,11 +168,77 @@ export default function AdminPanel({ onRefresh }) {
     } finally {
       setLoading(false);
     }
-  }, [loadEpisodes]);
+  }, [activeCode, loadEpisodes]);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  const generatePremiumCode = useCallback(
+    async ({ replaceExisting = null, silent = false } = {}) => {
+      if (generatingCode) return;
+      setGeneratingCode(true);
+      try {
+        if (replaceExisting) {
+          await supabase
+            .from("premium_codes")
+            .delete()
+            .eq("code", replaceExisting)
+            .eq("is_used", false);
+        }
+
+        const rand = Math.random().toString(36).substring(2, 7).toUpperCase();
+        const newCode = `SERI-${rand}`;
+        const expiresAt = new Date(Date.now() + CODE_TTL_SECONDS * 1000).toISOString();
+
+        const { error } = await supabase.from("premium_codes").insert({
+          code: newCode,
+          expires_at: expiresAt,
+        });
+
+        if (error) {
+          if (!silent) Alert.alert("Xato", error.message);
+          return;
+        }
+
+        setActiveCode(newCode);
+        setSecondsLeft(CODE_TTL_SECONDS);
+        if (!silent) {
+          Alert.alert("Yangi kod yaratildi", `Kod: ${newCode}\n5 daqiqa amal qiladi.`);
+        }
+      } catch (e) {
+        if (!silent) Alert.alert("Xato", e.message);
+      } finally {
+        setGeneratingCode(false);
+      }
+    },
+    [generatingCode]
+  );
+
+  // 5 daqiqalik taymer: tugasa kod o'chadi va yangi kod yaratiladi
+  useEffect(() => {
+    if (!activeCode || secondsLeft <= 0) return;
+
+    const timer = setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(timer);
+          const expiredCode = activeCode;
+          setActiveCode("");
+          generatePremiumCode({ replaceExisting: expiredCode, silent: true });
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [activeCode, generatePremiumCode, secondsLeft]);
+
+  function handleCopyCode() {
+    if (!activeCode) return;
+    Alert.alert("Kodni nusxalash", activeCode);
+  }
 
   function reset() {
     setForm(EMPTY);
@@ -454,6 +547,10 @@ export default function AdminPanel({ onRefresh }) {
           item.id === user.id ? { ...item, is_premium: nextPremium } : item
         )
       );
+      if (nextPremium && activeCode) {
+        setActiveCode("");
+        setSecondsLeft(0);
+      }
       Alert.alert(
         "Tayyor",
         nextPremium
@@ -464,29 +561,6 @@ export default function AdminPanel({ onRefresh }) {
       Alert.alert("Xato", e.message);
     } finally {
       setBusyUserId(null);
-    }
-  }
-
-  async function generatePremiumCode() {
-    if (generatingCode) return;
-    setGeneratingCode(true);
-    try {
-      const rand = Math.random().toString(36).substring(2, 7).toUpperCase();
-      const newCode = `SERI-${rand}`;
-      const { error } = await supabase
-        .from("premium_codes")
-        .insert({ code: newCode });
-
-      if (error) {
-        return Alert.alert("Xato", error.message);
-      }
-
-      setLastGeneratedCode(newCode);
-      Alert.alert("Yangi kod yaratildi", `Kod: ${newCode}`);
-    } catch (e) {
-      Alert.alert("Xato", e.message);
-    } finally {
-      setGeneratingCode(false);
     }
   }
 
@@ -763,12 +837,20 @@ export default function AdminPanel({ onRefresh }) {
             red
             title={generatingCode ? "Kod yaratilmoqda..." : "Yangi Premium kod yaratish"}
             disabled={generatingCode}
-            onPress={generatePremiumCode}
+            onPress={() => generatePremiumCode({ replaceExisting: activeCode || null })}
           />
-          {lastGeneratedCode ? (
+
+          {activeCode ? (
             <View style={s.codeBox}>
-              <Text style={s.codeLabel}>Oxirgi yaratilgan kod:</Text>
-              <Text style={s.codeValue}>{lastGeneratedCode}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={s.codeLabel}>
+                  Kod ({formatTimer(secondsLeft)} qoldi):
+                </Text>
+                <Text style={s.codeValue}>{activeCode}</Text>
+              </View>
+              <TouchableOpacity onPress={handleCopyCode} style={s.copyBtn}>
+                <Text style={s.copyBtnText}>Copy</Text>
+              </TouchableOpacity>
             </View>
           ) : null}
 
@@ -844,9 +926,17 @@ const s = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    gap: 10,
   },
-  codeLabel: { color: "#ffd166", fontWeight: "700", fontSize: 13 },
-  codeValue: { color: "#fff", fontWeight: "900", fontSize: 16, letterSpacing: 1 },
+  codeLabel: { color: "#ffd166", fontWeight: "700", fontSize: 12 },
+  codeValue: { color: "#fff", fontWeight: "900", fontSize: 17, letterSpacing: 1, marginTop: 2 },
+  copyBtn: {
+    backgroundColor: "#ff3048",
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 10,
+  },
+  copyBtnText: { color: "#fff", fontWeight: "800", fontSize: 13 },
   seriesBox: {
     borderWidth: 1,
     borderColor: "#ff304888",
