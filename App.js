@@ -23,6 +23,18 @@ import FavoritesScreen from "./FavoritesScreen";
 import SettingsScreen from "./SettingsScreen";
 import MovieWatchScreen from "./MovieWatchScreen";
 import PremiumScreen from "./PremiumScreen";
+import {
+  AnimatedBackground,
+  FadeIn,
+  FloatOrb,
+  GlassCard,
+  GlassChip,
+  GlassInput,
+  ParallaxScroll,
+  PosterGloss,
+  PressScale,
+  PulseText,
+} from "./GlassUI";
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -291,6 +303,7 @@ export default function App() {
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: bg }]}>
       <StatusBar barStyle={darkMode ? "light-content" : "dark-content"} />
+      <AnimatedBackground darkMode={darkMode} />
       <View style={[styles.top, { marginTop: 40, borderBottomColor: borderCol }]}>
         <Text style={[styles.logoSmall, { color: textCol }]}>
           SERI <Text style={{ color: RED }}>FILM</Text>
@@ -389,57 +402,72 @@ export default function App() {
           </View>
         )
       ) : (
-        <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
-          <View
-            style={[
-              styles.banner,
-              { backgroundColor: bannerBg, borderColor: borderCol },
-            ]}
-          >
-            <Text style={styles.tag}>{t.originalTag}</Text>
-            <Text style={[styles.headline, { color: textCol }]}>
-              {t.bannerHeadline}
-            </Text>
-            <Text style={[styles.muted, { color: mutedCol }]}>{t.bannerSub}</Text>
-          </View>
-          <TextInput
-            value={query}
-            onChangeText={setQuery}
-            placeholder={t.searchPlaceholder}
-            placeholderTextColor={mutedCol}
-            style={[
-              styles.search,
-              {
-                backgroundColor: cardBg,
-                borderColor: borderCol,
-                color: textCol,
-              },
-            ]}
-          />
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={{ paddingHorizontal: 14, marginVertical: 10 }}
-          >
-            {CATEGORIES.map((c) => {
-              const label = c === "Barchasi" ? t.allCat : c;
-              const active = category === c;
-              return (
-                <TouchableOpacity
+        <ParallaxScroll
+          contentContainerStyle={{ paddingBottom: 30 }}
+          header={
+            <FadeIn delay={80}>
+              <GlassCard
+                darkMode={darkMode}
+                shimmer
+                style={{ margin: 14, padding: 22, minHeight: 190, justifyContent: "center" }}
+              >
+                <FloatOrb
+                  size={200}
+                  color={RED}
+                  base={0.9}
+                  drift={14}
+                  duration={4200}
+                  style={{ top: -70, right: -60 }}
+                />
+                <FloatOrb
+                  size={130}
+                  color="#ff7a45"
+                  base={0.5}
+                  drift={10}
+                  duration={5200}
+                  delay={400}
+                  style={{ bottom: -50, left: -30 }}
+                />
+                <PulseText style={styles.tag}>{t.originalTag}</PulseText>
+                <Text style={[styles.headline, { color: textCol }]}>
+                  {t.bannerHeadline}
+                </Text>
+                <Text style={[styles.muted, { color: mutedCol }]}>{t.bannerSub}</Text>
+              </GlassCard>
+            </FadeIn>
+          }
+        >
+          <FadeIn delay={220}>
+            <GlassInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder={t.searchPlaceholder}
+              darkMode={darkMode}
+              textCol={textCol}
+              mutedCol={mutedCol}
+            />
+          </FadeIn>
+          <FadeIn delay={320}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={{ paddingHorizontal: 14, marginVertical: 10 }}
+            >
+              {CATEGORIES.map((c) => (
+                <GlassChip
                   key={c}
+                  label={c === "Barchasi" ? t.allCat : c}
+                  active={category === c}
                   onPress={() => setCategory(c)}
-                  style={[
-                    styles.chip,
-                    { backgroundColor: cardBg, borderColor: borderCol },
-                    active && styles.chipActive,
-                  ]}
-                >
-                  <Text style={{ color: active ? "#fff" : textCol }}>{label}</Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-          <Text style={[styles.heading, { color: textCol }]}>{t.recommended}</Text>
+                  darkMode={darkMode}
+                  textCol={textCol}
+                />
+              ))}
+            </ScrollView>
+          </FadeIn>
+          <FadeIn delay={420}>
+            <Text style={[styles.heading, { color: textCol }]}>{t.recommended}</Text>
+          </FadeIn>
           {filtered.length === 0 ? (
             <Text style={[styles.mutedPad, { color: mutedCol }]}>{t.emptyMovies}</Text>
           ) : (
@@ -449,16 +477,17 @@ export default function App() {
               scrollEnabled={false}
               keyExtractor={(item) => String(item.id)}
               contentContainerStyle={{ paddingHorizontal: 12 }}
-              renderItem={({ item }) => (
+              renderItem={({ item, index }) => (
                 <MovieCard
                   movie={item}
+                  index={index}
                   darkMode={darkMode}
                   onPress={() => setSelectedMovie(item)}
                 />
               )}
             />
           )}
-        </ScrollView>
+        </ParallaxScroll>
       )}
 
       <PremiumScreen
@@ -485,42 +514,47 @@ export default function App() {
   );
 }
 
-function MovieCard({ movie, darkMode = true, onPress }) {
+function MovieCard({ movie, darkMode = true, onPress, index = 0 }) {
   const textCol = darkMode ? "#ffffff" : "#111318";
   const smallCol = darkMode ? "#818696" : "#6b7285";
   const posterBg = darkMode ? "#202433" : "#e6e9f0";
-  const borderCol = darkMode ? "#ffffff20" : "#00000018";
+  const borderCol = darkMode ? "#ffffff2e" : "#00000018";
 
   return (
-    <TouchableOpacity style={styles.card} onPress={onPress}>
-      {movie.poster_url ? (
-        <ImageBackground
-          source={{ uri: movie.poster_url }}
-          style={[styles.poster, { backgroundColor: posterBg, borderColor: borderCol }]}
-          imageStyle={{ borderRadius: 15 }}
-        />
-      ) : (
-        <View
-          style={[
-            styles.poster,
-            {
-              backgroundColor: posterBg,
-              borderColor: borderCol,
-              alignItems: "center",
-              justifyContent: "center",
-            },
-          ]}
-        >
-          <Text style={{ color: smallCol, fontSize: 12 }}>POSTER</Text>
-        </View>
-      )}
-      <Text style={[styles.movieTitle, { color: textCol }]} numberOfLines={1}>
-        {movie.title}
-      </Text>
-      <Text style={[styles.small, { color: smallCol }]}>
-        {movie.release_year || "—"} • {(movie.genres || []).join(", ")}
-      </Text>
-    </TouchableOpacity>
+    <FadeIn delay={Math.min(index, 8) * 70} style={styles.card}>
+      <PressScale onPress={onPress}>
+        {movie.poster_url ? (
+          <ImageBackground
+            source={{ uri: movie.poster_url }}
+            style={[styles.poster, { backgroundColor: posterBg, borderColor: borderCol }]}
+            imageStyle={{ borderRadius: 15 }}
+          >
+            <PosterGloss year={movie.release_year} />
+          </ImageBackground>
+        ) : (
+          <View
+            style={[
+              styles.poster,
+              {
+                backgroundColor: posterBg,
+                borderColor: borderCol,
+                alignItems: "center",
+                justifyContent: "center",
+              },
+            ]}
+          >
+            <Text style={{ color: smallCol, fontSize: 12 }}>POSTER</Text>
+            <PosterGloss year={movie.release_year} />
+          </View>
+        )}
+        <Text style={[styles.movieTitle, { color: textCol }]} numberOfLines={1}>
+          {movie.title}
+        </Text>
+        <Text style={[styles.small, { color: smallCol }]}>
+          {movie.release_year || "—"} • {(movie.genres || []).join(", ")}
+        </Text>
+      </PressScale>
+    </FadeIn>
   );
 }
 
@@ -590,5 +624,4 @@ const styles = {
     borderColor: "#ffffff20",
     overflow: "hidden",
   },
-  movieTitle: { color: "#fff", fontWeight: "800", marginTop: 8 },
-};
+  movieTitle: { color: "#fff", fontWeight: "800", marginTop: 8 
