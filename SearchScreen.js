@@ -133,21 +133,19 @@ export default function SearchScreen({ movies, renderCard, lang = "uz", darkMode
         />
 
         <Animated.View
-          style={[
-            s.bar,
-            {
-              backgroundColor: inputBg,
-              borderColor,
-              transform: [
-                {
-                  scale: lift.interpolate({
-                    inputRange: [0, 1],
-                    outputRange: [1, 1.015],
-                  }),
-                },
-              ],
-            },
-          ]}
+          style={{
+            transform: [
+              {
+                scale: lift.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [1, 1.015],
+                }),
+              },
+            ],
+          }}
+        >
+        <Animated.View
+          style={[s.bar, { backgroundColor: inputBg, borderColor }]}
         >
           {/* Chap ikonka (aylana ichida) */}
           <Animated.View
@@ -227,6 +225,7 @@ export default function SearchScreen({ movies, renderCard, lang = "uz", darkMode
               <Ionicons name="close-circle" size={22} color={placeholderCol} />
             </TouchableOpacity>
           )}
+        </Animated.View>
         </Animated.View>
       </View>
 
