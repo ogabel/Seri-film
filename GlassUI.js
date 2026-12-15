@@ -364,19 +364,23 @@ export function GlassInput({
         ]}
       />
       <Animated.View
+        style={{
+          transform: [
+            {
+              scale: g.interpolate({
+                inputRange: [0, 1],
+                outputRange: [1, 1.012],
+              }),
+            },
+          ],
+        }}
+      >
+      <Animated.View
         style={[
           gl.inputBar,
           {
             backgroundColor: darkMode ? "#ffffff12" : "#ffffffbb",
             borderColor,
-            transform: [
-              {
-                scale: g.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [1, 1.012],
-                }),
-              },
-            ],
           },
         ]}
       >
@@ -399,6 +403,7 @@ export function GlassInput({
             onPress={() => onChangeText("")}
           />
         ) : null}
+      </Animated.View>
       </Animated.View>
     </View>
   );
