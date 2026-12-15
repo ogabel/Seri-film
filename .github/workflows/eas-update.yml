@@ -1,0 +1,36 @@
+name: EAS Update
+
+# main'ga kod saqlanganda (commit) ilovaga yangilanish o'zi chiqadi.
+# Qo'lda ishga tushirish: Actions -> EAS Update -> Run workflow.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "supabase/**"
+      - "**.sql"
+  workflow_dispatch:
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Publish update (preview channel)
+        env:
+          MSG: ${{ github.event.head_commit.message || 'Manual update' }}
+        run: eas update --branch preview --message "$MSG" --non-interactive
