@@ -624,4 +624,6 @@ const styles = {
     borderColor: "#ffffff20",
     overflow: "hidden",
   },
-  movieTitle: { color: "#fff", fontWeight: "800", marginTop: 8 
+  movieTitle: { color: "#fff", fontWeight: "800", marginTop: 8 },
+  movieTitle: { color: "#fff", fontWeight: "800", marginTop: 8 },
+};
