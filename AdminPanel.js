@@ -685,4 +685,287 @@ export default function AdminPanel({ onRefresh }) {
             />
           </View>
 
-          {FIEL
+          {FIELDS.map(([key, label]) => (
+            <TextInput
+              key={key}
+              style={s.input}
+              placeholder={label}
+              placeholderTextColor="#888"
+              keyboardType={key === "release_year" ? "number-pad" : "default"}
+              multiline={key === "description"}
+              value={form[key]}
+              onChangeText={(v) => setForm((f) => ({ ...f, [key]: v }))}
+            />
+          ))}
+
+          <Button
+            title={uploadingVideo ? "Video yuklanmoqda..." : "Telefondan video tanlash"}
+            disabled={uploadingVideo || saving}
+            onPress={pickAndUploadVideo}
+          />
+
+          <Button
+            title={
+              saving
+                ? "Saqlanmoqda..."
+                : editId
+                ? "O'zgarishni saqlash"
+                : form.is_series
+                ? "Serialni joylash"
+                : "Kinoni joylash"
+            }
+            disabled={saving || uploadingVideo}
+            onPress={save}
+          />
+
+          {editId && <Button title="Bekor qilish" disabled={saving} onPress={reset} />}
+
+          {selectedSeries && (
+            <View style={s.seriesBox}>
+              <View style={s.seriesHeader}>
+                <Text style={s.seriesTitle}>
+                  Qismlar: {selectedSeries.title}
+                </Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    setSelectedSeries(null);
+                    setEpisodes([]);
+                  }}
+                >
+                  <Text style={s.closeText}>Yopish</Text>
+                </TouchableOpacity>
+              </View>
+
+              <View style={s.row}>
+                <TextInput
+                  style={[s.input, s.halfInput]}
+                  placeholder="Fasl (1)"
+                  placeholderTextColor="#888"
+                  keyboardType="number-pad"
+                  value={epForm.season_number}
+                  onChangeText={(v) => setEpForm((f) => ({ ...f, season_number: v }))}
+                />
+                <TextInput
+                  style={[s.input, s.halfInput]}
+                  placeholder="Qism (1)"
+                  placeholderTextColor="#888"
+                  keyboardType="number-pad"
+                  value={epForm.episode_number}
+                  onChangeText={(v) => setEpForm((f) => ({ ...f, episode_number: v }))}
+                />
+              </View>
+
+              <TextInput
+                style={s.input}
+                placeholder="Qism nomi (masalan, 1-qism)"
+                placeholderTextColor="#888"
+                value={epForm.title}
+                onChangeText={(v) => setEpForm((f) => ({ ...f, title: v }))}
+              />
+
+              <TextInput
+                style={s.input}
+                placeholder="Qism Video URL"
+                placeholderTextColor="#888"
+                value={epForm.video_url}
+                onChangeText={(v) => setEpForm((f) => ({ ...f, video_url: v }))}
+              />
+
+              <Button
+                title={
+                  uploadingEpisodeVideo
+                    ? "Qism videosi yuklanmoqda..."
+                    : "Qism uchun video tanlash"
+                }
+                disabled={uploadingEpisodeVideo || savingEpisode}
+                onPress={pickAndUploadEpisodeVideo}
+              />
+
+              <Button
+                red
+                title={savingEpisode ? "Qo'shilmoqda..." : "Qism qo'shish"}
+                disabled={savingEpisode || uploadingEpisodeVideo}
+                onPress={addEpisode}
+              />
+
+              {loadingEpisodes ? (
+                <ActivityIndicator color="#fff" style={{ marginVertical: 12 }} />
+              ) : episodes.length === 0 ? (
+                <Text style={s.sub}>Bu serialga hali qism qo'shilmagan.</Text>
+              ) : (
+                episodes.map((ep) => (
+                  <View key={ep.id} style={s.epCard}>
+                    <Text style={s.name}>
+                      {ep.season_number}-fasl • {ep.episode_number}-qism — {ep.title}
+                    </Text>
+                    <Text style={s.sub} numberOfLines={1}>
+                      {ep.video_url}
+                    </Text>
+                    <View style={s.row}>
+                      <Button title="Qismni o'chirish" red onPress={() => deleteEpisode(ep)} />
+                    </View>
+                  </View>
+                ))
+              )}
+            </View>
+          )}
+
+          {movies.map((m) => (
+            <View key={m.id} style={s.card}>
+              <Text style={s.name}>
+                {m.title} {m.is_series ? "[SERIAL]" : ""}
+              </Text>
+              {m.release_year ? <Text style={s.sub}>Yili: {m.release_year}</Text> : null}
+              <View style={s.row}>
+                {m.is_series && (
+                  <Button
+                    title="Qismlar"
+                    onPress={() => {
+                      setSelectedSeries(m);
+                      loadEpisodes(m.id);
+                      scroll.current?.scrollTo({ y: 200, animated: true });
+                    }}
+                  />
+                )}
+                <Button title="Tahrirlash" onPress={() => edit(m)} />
+                <Button title="O'chirish" red onPress={() => remove(m)} />
+              </View>
+            </View>
+          ))}
+        </>
+      ) : page === "users" ? (
+        <>
+          <Button
+            red
+            title={generatingCode ? "Kod yaratilmoqda..." : "Yangi Premium kod yaratish"}
+            disabled={generatingCode}
+            onPress={() => generatePremiumCode({ replaceExisting: activeCode || null })}
+          />
+
+          {activeCode ? (
+            <View style={s.codeBox}>
+              <View style={{ flex: 1 }}>
+                <Text style={s.codeLabel}>
+                  Kod ({formatTimer(secondsLeft)} qoldi):
+                </Text>
+                <Text style={s.codeValue} selectable>
+                  {activeCode}
+                </Text>
+              </View>
+              <TouchableOpacity onPress={handleCopyCode} style={s.copyBtn}>
+                <Text style={s.copyBtnText}>Copy</Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
+
+          {activeUsers.length > 0 ? (
+            activeUsers.map((u) => renderUserCard(u, false))
+          ) : (
+            <Text style={s.sub}>Faol foydalanuvchilar yo'q.</Text>
+          )}
+        </>
+      ) : page === "blocked" ? (
+        blockedUsers.length > 0 ? (
+          blockedUsers.map((u) => renderUserCard(u, true))
+        ) : (
+          <Text style={s.sub}>Bloklangan foydalanuvchilar yo'q.</Text>
+        )
+      ) : complaints.length > 0 ? (
+        complaints.map((c) => (
+          <View key={c.id} style={s.card}>
+            <Text style={s.name}>{c.user_email || "Foydalanuvchi"}</Text>
+            <Text style={s.sub}>{c.message}</Text>
+            {c.created_at ? (
+              <Text style={s.sub}>{new Date(c.created_at).toLocaleString()}</Text>
+            ) : null}
+            <View style={s.row}>
+              <Button title="O'chirish" red onPress={() => deleteComplaint(c)} />
+            </View>
+          </View>
+        ))
+      ) : (
+        <Text style={s.sub}>Hozircha shikoyatlar yo'q.</Text>
+      )}
+    </ScrollView>
+  );
+}
+
+const s = StyleSheet.create({
+  title: { color: "#fff", fontSize: 26, fontWeight: "800", marginBottom: 12 },
+  row: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
+  btn: {
+    flexGrow: 1,
+    padding: 13,
+    borderRadius: 14,
+    backgroundColor: "#191b24",
+    alignItems: "center",
+    marginVertical: 6,
+  },
+  red: { backgroundColor: "#b3192d" },
+  disabled: { opacity: 0.5 },
+  btnText: { color: "#fff", fontWeight: "700" },
+  input: {
+    backgroundColor: "#191b24",
+    color: "#fff",
+    borderRadius: 14,
+    padding: 13,
+    marginVertical: 6,
+  },
+  halfInput: { flex: 1, minWidth: 120 },
+  card: {
+    borderWidth: 1,
+    borderColor: "#ffffff22",
+    borderRadius: 16,
+    padding: 12,
+    marginTop: 10,
+  },
+  codeBox: {
+    borderWidth: 1,
+    borderColor: "rgba(255, 209, 102, 0.5)",
+    backgroundColor: "rgba(255, 209, 102, 0.12)",
+    borderRadius: 14,
+    padding: 12,
+    marginTop: 6,
+    marginBottom: 8,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 10,
+  },
+  codeLabel: { color: "#ffd166", fontWeight: "700", fontSize: 12 },
+  codeValue: { color: "#fff", fontWeight: "900", fontSize: 17, letterSpacing: 1, marginTop: 2 },
+  copyBtn: {
+    backgroundColor: "#ff3048",
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: 10,
+  },
+  copyBtnText: { color: "#fff", fontWeight: "800", fontSize: 13 },
+  seriesBox: {
+    borderWidth: 1,
+    borderColor: "#ff304888",
+    backgroundColor: "#12141f",
+    borderRadius: 16,
+    padding: 12,
+    marginTop: 12,
+    marginBottom: 8,
+  },
+  seriesHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 8,
+  },
+  seriesTitle: { color: "#fff", fontSize: 17, fontWeight: "800", flex: 1 },
+  closeText: { color: "#ff3048", fontWeight: "700" },
+  epCard: {
+    borderWidth: 1,
+    borderColor: "#ffffff18",
+    borderRadius: 12,
+    padding: 10,
+    marginTop: 8,
+    backgroundColor: "#191b24",
+  },
+  name: { color: "#fff", fontSize: 16, fontWeight: "700" },
+  sub: { color: "#9a9dab", marginTop: 4 },
+});
