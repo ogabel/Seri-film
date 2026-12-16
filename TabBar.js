@@ -29,6 +29,7 @@ export default function TabBar({ tab, setTab, lang = "uz", darkMode = true }) {
       label: isRu ? "Избранное" : "Sevimlilar",
       icon: "heart",
     },
+    { key: "game", label: isRu ? "Игра" : "O'yin", icon: "game-controller" },
     { key: "profile", label: isRu ? "Профиль" : "Profil", icon: "person" },
   ];
 
