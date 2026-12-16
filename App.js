@@ -342,6 +342,14 @@ export default function App() {
             />
           )}
         />
+      ) : tab === "game" ? (
+        <QuizScreen
+          user={session.user}
+          profile={profile}
+          lang={lang}
+          darkMode={darkMode}
+          onPremiumChanged={refreshProfile}
+        />
       ) : tab === "favorites" ? (
         <FavoritesScreen
           movies={movies}
