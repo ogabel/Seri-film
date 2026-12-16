@@ -176,6 +176,9 @@ export default function App() {
   async function loadProfileAndMovies() {
     setCheckingProfile(true);
     const user = session.user;
+       try {
+      await supabase.rpc("sync_premium");
+    } catch (e) {}
     const { data: p } = await supabase
       .from("profiles")
       .select("*")
