@@ -23,6 +23,7 @@ import FavoritesScreen from "./FavoritesScreen";
 import SettingsScreen from "./SettingsScreen";
 import MovieWatchScreen from "./MovieWatchScreen";
 import PremiumScreen from "./PremiumScreen";
+import QuizScreen from "./QuizScreen";
 import {
   AnimatedBackground,
   FadeIn,
