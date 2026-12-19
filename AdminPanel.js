@@ -13,6 +13,8 @@ import {
 import { supabase } from "./src/supabase";
 import * as ImagePicker from "expo-image-picker";
 
+import TrackAdmin from "./TrackAdmin";
+
 const CODE_TTL_SECONDS = 300; // 5 daqiqa
 
 const EMPTY = {
