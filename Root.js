@@ -29,7 +29,11 @@ export default function Root() {
 
   return (
     <View style={styles.root}>
-      <App />
+           <PlayerProvider>
+        <App />
+        <MiniPlayer />
+        <FullPlayer />
+      </PlayerProvider>
       {show && (
         <Animated.View
           style={[styles.intro, { opacity: screen, transform: [{ scale: zoom }] }]}
