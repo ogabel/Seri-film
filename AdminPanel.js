@@ -677,6 +677,8 @@ export default function AdminPanel({ onRefresh }) {
 
       {loading ? (
         <ActivityIndicator color="#fff" style={{ marginTop: 24 }} />
+      ) : page === "tracks" ? (
+        <TrackAdmin />
       ) : page === "movies" ? (
         <>
           <View style={s.row}>
