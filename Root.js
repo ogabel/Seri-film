@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Animated, StyleSheet, Text, View } from "react-native";
 import App from "./App";
+import { PlayerProvider } from "./PlayerContext";
+import MiniPlayer from "./MiniPlayer";
+import FullPlayer from "./FullPlayer";
 
 export default function Root() {
   const [show, setShow] = useState(true);
