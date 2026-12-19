@@ -648,6 +648,11 @@ export default function AdminPanel({ onRefresh }) {
     >
       <Text style={s.title}>Admin panel</Text>
       <View style={s.row}>
+         <Button
+          title="Qo'shiqlar"
+          red={page === "tracks"}
+          onPress={() => setPage("tracks")}
+        />
         <Button
           title={`Kinolar (${movies.length})`}
           red={page === "movies"}
