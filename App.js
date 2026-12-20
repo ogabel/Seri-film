@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+íimport React, { useEffect, useState } from "react";
 import AdminPanel from "./AdminPanel";
 import {
   ActivityIndicator,
@@ -311,7 +311,7 @@ export default function App() {
       <AnimatedBackground darkMode={darkMode} />
       <View style={[styles.top, { marginTop: 40, borderBottomColor: borderCol }]}>
         <Text style={[styles.logoSmall, { color: textCol }]}>
-          SERI <Text style={{ color: RED }}>FILM</Text>
+          SERI <Text style={{ color: RED }}>MUSIC</Text>
         </Text>
         <Text style={[styles.muted, { color: mutedCol }]}>
           {profile?.display_name || session.user.email}
