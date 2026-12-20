@@ -331,7 +331,7 @@ export default function App() {
             setFavoritesRefreshKey((k) => k + 1);
           }}
         />
-      )      ) : tab === "home" ? (
+            ) : tab === "home" ? (
         <MusicHome user={session.user} darkMode={darkMode} />
       ) : tab === "search" ? (
         <MusicSearch user={session.user} darkMode={darkMode} />
