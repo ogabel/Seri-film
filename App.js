@@ -376,6 +376,15 @@ export default function App() {
             />
           )}
         />
+      ) : tab === "profile" && !showSettings ? (
+        <ProfileScreen
+          user={session.user}
+          profile={profile}
+          onSettings={() => setShowSettings(true)}
+          onPremium={() => setPremiumVisible(true)}
+          onAdmin={() => setTab("admin")}
+          onLogout={signOut}
+        />
       ) : tab === "profile" ? (
         showSettings ? (
           <ScrollView contentContainerStyle={{ paddingBottom: 30 }}>
