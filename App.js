@@ -1,4 +1,4 @@
-íimport React, { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import AdminPanel from "./AdminPanel";
 import {
   ActivityIndicator,
