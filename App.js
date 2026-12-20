@@ -331,7 +331,13 @@ export default function App() {
             setFavoritesRefreshKey((k) => k + 1);
           }}
         />
-      ) : tab === "admin" && profile?.role === "admin" ? (
+      )      ) : tab === "home" ? (
+        <MusicHome user={session.user} darkMode={darkMode} />
+      ) : tab === "search" ? (
+        <MusicSearch user={session.user} darkMode={darkMode} />
+      ) : tab === "favorites" ? (
+        <MusicFavorites user={session.user} darkMode={darkMode} />
+ : tab === "admin" && profile?.role === "admin" ? (
         <AdminPanel onRefresh={loadProfileAndMovies} />
       ) : tab === "search" ? (
         <SearchScreen
