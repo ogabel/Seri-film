@@ -1,16 +1,15 @@
 {
   "expo": {
-    "name": "SERI FILM",
+    "name": "Seri Music",
     "slug": "seri-film",
     "scheme": "serifilm",
-    "version": "1.0.1",
+    "version": "2.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "android": {
       "package": "uz.serifilm.app",
-      "versionCode": 2,
+      "versionCode": 3,
       "permissions": [
-        "INTERNET",
         "INTERNET"
       ]
     },
@@ -21,7 +20,16 @@
     },
     "plugins": [
       "expo-font",
-      "expo-video"
+      "expo-video",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": true
+        }
+      ],
+      "expo-document-picker"
     ],
     "runtimeVersion": {
       "policy": "appVersion"
