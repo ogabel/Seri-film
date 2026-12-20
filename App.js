@@ -24,6 +24,7 @@ import SettingsScreen from "./SettingsScreen";
 import MovieWatchScreen from "./MovieWatchScreen";
 import PremiumScreen from "./PremiumScreen";
 import QuizScreen from "./QuizScreen";
+import { MusicHome, MusicSearch, MusicFavorites } from "./MusicScreens";
 import {
   AnimatedBackground,
   FadeIn,
