@@ -337,7 +337,7 @@ export default function App() {
         <MusicSearch user={session.user} darkMode={darkMode} />
       ) : tab === "favorites" ? (
         <MusicFavorites user={session.user} darkMode={darkMode} />
- : tab === "admin" && profile?.role === "admin" ? (
+ ): tab === "admin" && profile?.role === "admin" ? (
         <AdminPanel onRefresh={loadProfileAndMovies} />
       ) : tab === "search" ? (
         <SearchScreen
