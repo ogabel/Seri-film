@@ -3,6 +3,7 @@ import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from "react
 import { FadeIn, FloatOrb, GlassCard, GlassChip, GlassInput, PulseText, RED } from "./GlassUI";
 import { usePlayer } from "./PlayerContext";
 import { GENRES, TrackCard, TrackRow, useLikes, useTracks } from "./MusicParts";
+import PlaylistsView from "./PlaylistsView";
 
 const MUTED = "#a4a8b6";
 
@@ -80,6 +81,7 @@ export function MusicHome({ user, darkMode = true }) {
               active={p?.track?.id === t.id}
               liked={ids.includes(t.id)}
               onLike={() => toggle(t.id)}
+              onMore={() => p?.openMenu(t)}
               onPress={() => play(t, popular)}
             />
           ))}
@@ -124,6 +126,7 @@ export function MusicSearch({ user, darkMode = true }) {
             active={p?.track?.id === t.id}
             liked={ids.includes(t.id)}
             onLike={() => toggle(t.id)}
+              onMore={() => p?.openMenu(t)}
             onPress={() => p?.playTrack(t, found)}
           />
         ))}
@@ -139,18 +142,25 @@ export function MusicFavorites({ user, darkMode = true }) {
   const { ids, toggle } = useLikes(user?.id);
   const textCol = darkMode ? "#fff" : "#111318";
   const favs = useMemo(() => tracks.filter((t) => ids.includes(t.id)), [tracks, ids]);
+  const [seg, setSeg] = useState("likes");
 
   return (
     <ScrollView contentContainerStyle={{ paddingBottom: 190 }}>
       <FadeIn delay={40}>
         <Text style={{ color: textCol, fontSize: 24, fontWeight: "900", marginHorizontal: 14, marginTop: 10, marginBottom: 12 }}>
-          Sevimlilar ({favs.length})
+          Sevimlilar
         </Text>
+        <View style={{ flexDirection: "row", gap: 10, marginHorizontal: 14, marginBottom: 14 }}>
+          {[["likes", `Yoqtirganlar (${favs.length})`], ["pl", "Playlistlar"]].map(([k, l]) => (
+            <GlassChip key={k} label={l} active={seg === k} onPress={() => setSeg(k)} darkMode={darkMode} textCol={textCol} />
+          ))}
+        </View>
       </FadeIn>
-      <Warn error={error} />
-      {loading ? <ActivityIndicator color={RED} style={{ marginTop: 30 }} /> : null}
-      {!loading && !error && favs.length === 0 ? <Empty text="Hali sevimli qo'shiq yo'q. Qo'shiqdagi yurakchani bosing." /> : null}
-      {favs.map((t, i) => (
+      {seg === "pl" ? <PlaylistsView darkMode={darkMode} /> : null}
+      {seg === "pl" ? null : <Warn error={error} />}
+      {seg === "likes" && loading ? <ActivityIndicator color={RED} style={{ marginTop: 30 }} /> : null}
+      {seg === "likes" && !loading && !error && favs.length === 0 ? <Empty text="Hali sevimli qo'shiq yo'q. Qo'shiqdagi yurakchani bosing." /> : null}
+      {(seg === "likes" ? favs : []).map((t, i) => (
         <TrackRow
           key={t.id}
           t={t}
@@ -159,6 +169,7 @@ export function MusicFavorites({ user, darkMode = true }) {
           active={p?.track?.id === t.id}
           liked
           onLike={() => toggle(t.id)}
+              onMore={() => p?.openMenu(t)}
           onPress={() => p?.playTrack(t, favs)}
         />
       ))}
