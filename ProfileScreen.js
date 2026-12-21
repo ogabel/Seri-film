@@ -23,12 +23,12 @@ function Btn({ icon, title, onPress, tone, sub }) {
   );
 }
 
-export default function ProfileScreen({ user, profile, onSettings, onPremium, onAdmin, onLogout }) {
+export default function ProfileScreen({ user, profile, handle, onSettings, onPremium, onAdmin, onLogout }) {
   const cos = useCosmetics(user?.id);
   const [shop, setShop] = useState(false);
   const [upBusy, setUpBusy] = useState(false);
-  const name = profile?.display_name || user?.email?.split("@")[0] || "Foydalanuvchi";
-  const letter = (name[0] || "?").toUpperCase();
+  const name = handle ? "@" + handle : "Foydalanuvchi";
+  const letter = (handle?.[0] || "?").toUpperCase();
   const fx = cos.fx || {};
 
   async function pickAvatar() {
