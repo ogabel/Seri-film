@@ -381,6 +381,7 @@ export default function App() {
         <ProfileScreen
           user={session.user}
           profile={profile}
+          handle={handle}
           onSettings={() => setShowSettings(true)}
           onPremium={() => setPremiumVisible(true)}
           onAdmin={() => setTab("admin")}
