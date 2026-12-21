@@ -280,7 +280,14 @@ export default function App() {
       </SafeAreaView>
     );
   }
-
+  if (profile && !profile.blocked && handle === null) {
+    return (
+      <OnboardingScreen
+        onDone={(u) => setHandle(u)}
+        onLogout={signOut}
+      />
+    );
+  }
   if (profile?.blocked) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: bg }]}>
