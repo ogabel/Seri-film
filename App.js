@@ -107,6 +107,7 @@ export default function App() {
   const [darkMode, setDarkMode] = useState(true);
   const [busy, setBusy] = useState(true);
   const [checkingProfile, setCheckingProfile] = useState(false);
+  const [handle, setHandle] = useState(undefined);
 
   const isRu = lang === "ru";
   const t = {
