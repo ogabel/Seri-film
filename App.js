@@ -188,6 +188,12 @@ export default function App() {
       .eq("id", user.id)
       .maybeSingle();
     setProfile(p);
+    const { data: h, error: hErr } = await supabase
+      .from("user_names")
+      .select("username")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    setHandle(hErr ? "" : h?.username || null);
     if (p?.blocked) {
       setMovies([]);
       setCheckingProfile(false);
