@@ -75,7 +75,7 @@ export function TrackCard({ t, onPress, active, index = 0, darkMode = true }) {
 }
 
 // Ro'yxat qatori
-export function TrackRow({ t, onPress, active, liked, onLike, index = 0, darkMode = true, rank }) {
+export function TrackRow({ t, onPress, active, liked, onLike, onMore, right, index = 0, darkMode = true, rank }) {
   const c = trackColor(t);
   return (
     <FadeIn delay={Math.min(index, 8) * 50} distance={14}>
@@ -90,9 +90,15 @@ export function TrackRow({ t, onPress, active, liked, onLike, index = 0, darkMod
             </Text>
           </View>
           {active ? <Ionicons name="volume-high" size={18} color={c} style={{ marginRight: 10 }} /> : null}
+          {right || null}
           {onLike ? (
             <Pressable onPress={onLike} hitSlop={10}>
               <Ionicons name={liked ? "heart" : "heart-outline"} size={22} color={liked ? "#ff3048" : "#9a9dab"} />
+            </Pressable>
+          ) : null}
+          {onMore ? (
+            <Pressable onPress={onMore} hitSlop={10} style={{ marginLeft: 12 }}>
+              <Ionicons name="ellipsis-vertical" size={20} color="#9a9dab" />
             </Pressable>
           ) : null}
         </View>
