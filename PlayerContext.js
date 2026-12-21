@@ -47,6 +47,8 @@ export function PlayerProvider({ children }) {
   const [repeat, setRepeat] = useState("off"); // off | all | one
   const [fullOpen, setFullOpen] = useState(false);
   const [error, setError] = useState("");
+  const [menuTrack, setMenuTrack] = useState(null);
+  const [plTick, setPlTick] = useState(0);
 
   const player = useRef(null);
   const sub = useRef(null);
@@ -216,6 +218,11 @@ export function PlayerProvider({ children }) {
       repeat,
       fullOpen,
       error,
+      menuTrack,
+      plTick,
+      openMenu: (t) => setMenuTrack(t),
+      closeMenu: () => setMenuTrack(null),
+      bumpPlaylists: () => setPlTick((n) => n + 1),
       playTrack,
       next: () => next(false),
       prev,
@@ -227,7 +234,7 @@ export function PlayerProvider({ children }) {
       cycleRepeat: () =>
         setRepeat((r) => (r === "off" ? "all" : r === "all" ? "one" : "off")),
     }),
-    [track, queue, index, playing, loading, position, duration, shuffle, repeat, fullOpen, error, playTrack, next, prev, toggle, seek]
+    [track, queue, index, playing, loading, position, duration, shuffle, repeat, fullOpen, error, menuTrack, plTick, playTrack, next, prev, toggle, seek]
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
