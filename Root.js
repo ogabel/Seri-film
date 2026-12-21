@@ -4,6 +4,7 @@ import App from "./App";
 import { PlayerProvider } from "./PlayerContext";
 import MiniPlayer from "./MiniPlayer";
 import FullPlayer from "./FullPlayer";
+import TrackSheet from "./TrackSheet";
 
 export default function Root() {
   const [show, setShow] = useState(true);
