@@ -132,9 +132,14 @@ export default function FullPlayer() {
             <Ionicons name="chevron-down" size={24} color="#fff" />
           </Pressable>
           <Text style={st.now}>Hozir ijro etilmoqda</Text>
-          <Pressable onPress={toggleLike} hitSlop={12} style={st.round}>
-            <Ionicons name={liked ? "heart" : "heart-outline"} size={22} color={liked ? "#ff3048" : "#fff"} />
-          </Pressable>
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            <Pressable onPress={() => t && p.openMenu(t)} hitSlop={12} style={st.round}>
+              <Ionicons name="ellipsis-horizontal" size={22} color="#fff" />
+            </Pressable>
+            <Pressable onPress={toggleLike} hitSlop={12} style={st.round}>
+              <Ionicons name={liked ? "heart" : "heart-outline"} size={22} color={liked ? "#ff3048" : "#fff"} />
+            </Pressable>
+          </View>
         </View>
 
         {t ? (
