@@ -27,7 +27,7 @@ export default function ProfileScreen({ user, profile, handle, onSettings, onPre
   const cos = useCosmetics(user?.id);
   const [shop, setShop] = useState(false);
   const [upBusy, setUpBusy] = useState(false);
-  const name = handle ? "@" + handle : "Foydalanuvchi";
+  const name = handle || "Foydalanuvchi";
   const letter = (handle?.[0] || "?").toUpperCase();
   const fx = cos.fx || {};
 
