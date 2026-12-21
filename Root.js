@@ -34,6 +34,7 @@ export default function Root() {
         <App />
         <MiniPlayer />
         <FullPlayer />
+        <TrackSheet />
       </PlayerProvider>
       {show && (
         <Animated.View
