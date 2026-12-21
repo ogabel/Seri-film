@@ -316,7 +316,7 @@ export default function App() {
           SERI <Text style={{ color: RED }}>MUSIC</Text>
         </Text>
         <Text style={[styles.muted, { color: mutedCol }]}>
-          {profile?.display_name || session.user.email}
+           {handle ? "@" + handle : ""}
         </Text>
       </View>
 
