@@ -13,8 +13,8 @@ export default function OnboardingScreen({ onDone, onLogout }) {
   const [blocked, setBlocked] = useState(false);
   const timer = useRef(null);
 
-  const clean = name.trim().toLowerCase();
-  const valid = /^[a-z0-9_.]{3,20}$/.test(clean) && !/^\.|\.$|\.\./.test(clean);
+  const clean = name.trim();
+  const valid = /^[a-z0-9_.]{3,20}$/i.test(clean) && !/^\.|\.$|\.\./.test(clean);
 
   // nik bo'shligini tekshirish (yozishni to'xtatgach)
   useEffect(() => {
@@ -66,7 +66,7 @@ export default function OnboardingScreen({ onDone, onLogout }) {
     );
   }
 
-  const hint = !clean ? "" : !valid ? "3–20 belgi: a–z, 0–9, _ va ." : avail === "checking" ? "Tekshirilmoqda..." : avail === true ? "✓ Nik bo'sh" : avail === false ? "✗ Bu nik band" : "";
+  const hint = !clean ? "" : !valid ? "3–20 belgi: A–Z, 0–9, _ va ." : avail === "checking" ? "Tekshirilmoqda..." : avail === true ? "✓ Nik bo'sh" : avail === false ? "✗ Bu nik band" : "";
   const hintCol = avail === true ? "#22c55e" : avail === false || (clean && !valid) ? "#ff6b7a" : "#a4a8b6";
 
   return (
@@ -84,7 +84,6 @@ export default function OnboardingScreen({ onDone, onLogout }) {
             <GlassCard shimmer style={{ padding: 18, marginTop: 20 }}>
               <Text style={st.label}>Nik (boshqalarga shu ko'rinadi)</Text>
               <View style={st.inputRow}>
-                <Text style={st.at}>@</Text>
                 <TextInput
                   style={st.input}
                   value={name}
