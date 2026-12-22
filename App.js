@@ -333,8 +333,7 @@ export default function App() {
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
   <ChatButton />
   <Text style={[styles.muted, { color: mutedCol }]}>{handle || ""}</Text>
-</View>
-        </Text>
+     </View>
       </View>
 
       {selectedMovie ? (
