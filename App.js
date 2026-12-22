@@ -26,6 +26,7 @@ import PremiumScreen from "./PremiumScreen";
 import QuizScreen from "./QuizScreen";
 import { MusicHome, MusicSearch, MusicFavorites } from "./MusicScreens";
 import ProfileScreen from "./ProfileScreen";
+import { ChatButton } from "./Social";
 import OnboardingScreen from "./OnboardingScreen";
 import {
   AnimatedBackground,
