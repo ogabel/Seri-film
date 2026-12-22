@@ -654,6 +654,11 @@ export default function AdminPanel({ onRefresh }) {
           onPress={() => setPage("tracks")}
         />
         <Button
+          title="Chat shikoyatlari"
+          red={page === "chat"}
+          onPress={() => setPage("chat")}
+        />
+        <Button
           title={`Kinolar (${movies.length})`}
           red={page === "movies"}
           onPress={() => setPage("movies")}
