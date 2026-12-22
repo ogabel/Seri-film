@@ -14,6 +14,7 @@ import { supabase } from "./src/supabase";
 import * as ImagePicker from "expo-image-picker";
 
 import TrackAdmin from "./TrackAdmin";
+import ChatAdmin from "./ChatAdmin";
 
 const CODE_TTL_SECONDS = 300; // 5 daqiqa
 
