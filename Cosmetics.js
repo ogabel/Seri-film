@@ -42,11 +42,12 @@ function useLoop(ms, native = true, yoyo = false) {
   return v;
 }
 
-export function AvatarFrame({ uri, size = 100, frame, letter = "?" }) {
+export function AvatarFrame({ uri, size = 100, frame, letter = "?", pad = 22 }) {
   const f = FRAMES[frame];
   const spin = useLoop(f ? f.spin : 0);
   const pulse = useLoop(f ? f.pulse : 0, true, true);
-  const box = size + 22;
+  const box = size + pad;
+  const ring = size + Math.round(pad * 0.45);
   const rot = spin.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "360deg"] });
   const sc = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1.12] });
   const op = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.25, 0.75] });
@@ -58,9 +59,9 @@ export function AvatarFrame({ uri, size = 100, frame, letter = "?" }) {
           <Animated.View
             style={{
               position: "absolute",
-              width: size + 10,
-              height: size + 10,
-              borderRadius: (size + 10) / 2,
+              width: ring,
+              height: ring,
+              borderRadius: ring / 2,
               borderWidth: f.w,
               borderTopColor: f.ring[0],
               borderRightColor: f.ring[1],
