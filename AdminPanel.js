@@ -679,6 +679,8 @@ export default function AdminPanel({ onRefresh }) {
         <ActivityIndicator color="#fff" style={{ marginTop: 24 }} />
       ) : page === "tracks" ? (
         <TrackAdmin />
+      ) : page === "chat" ? (
+        <ChatAdmin />
       ) : page === "movies" ? (
         <>
           <View style={s.row}>
