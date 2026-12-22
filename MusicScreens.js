@@ -4,6 +4,7 @@ import { FadeIn, FloatOrb, GlassCard, GlassChip, GlassInput, PulseText, RED } fr
 import { usePlayer } from "./PlayerContext";
 import { GENRES, TrackCard, TrackRow, useLikes, useTracks } from "./MusicParts";
 import PlaylistsView from "./PlaylistsView";
+import PeopleSearch from "./PeopleSearch";
 
 const MUTED = "#a4a8b6";
 
@@ -97,6 +98,7 @@ export function MusicSearch({ user, darkMode = true }) {
   const { tracks, loading, error } = useTracks();
   const { ids, toggle } = useLikes(user?.id);
   const [q, setQ] = useState("");
+  const [mode, setMode] = useState("songs");
   const textCol = darkMode ? "#fff" : "#111318";
 
   const found = useMemo(() => {
@@ -111,13 +113,21 @@ export function MusicSearch({ user, darkMode = true }) {
     <ScrollView contentContainerStyle={{ paddingBottom: 190 }} keyboardShouldPersistTaps="handled">
       <FadeIn delay={40}>
         <Text style={{ color: textCol, fontSize: 24, fontWeight: "900", marginHorizontal: 14, marginTop: 10 }}>Qidiruv</Text>
-        <GlassInput value={q} onChangeText={setQ} placeholder="Qo'shiq, ijrochi yoki janr..." darkMode={darkMode} textCol={textCol} mutedCol={MUTED} />
+        <View style={{ flexDirection: "row", gap: 10, marginHorizontal: 14, marginTop: 12 }}>
+          {[["songs", "Qo'shiqlar"], ["people", "Odamlar"]].map(([k, l]) => (
+            <GlassChip key={k} label={l} active={mode === k} onPress={() => setMode(k)} darkMode={darkMode} textCol={textCol} />
+          ))}
+        </View>
+        {mode === "songs" ? (
+          <GlassInput value={q} onChangeText={setQ} placeholder="Qo'shiq, ijrochi yoki janr..." darkMode={darkMode} textCol={textCol} mutedCol={MUTED} />
+        ) : null}
       </FadeIn>
-      <Warn error={error} />
-      {loading ? <ActivityIndicator color={RED} style={{ marginTop: 30 }} /> : null}
-      {!loading && !error && found.length === 0 ? <Empty text="Hech narsa topilmadi" /> : null}
+      {mode === "people" ? <View style={{ marginTop: 12 }}><PeopleSearch /></View> : null}
+      {mode === "songs" ? <Warn error={error} /> : null}
+      {mode === "songs" && loading ? <ActivityIndicator color={RED} style={{ marginTop: 30 }} /> : null}
+      {mode === "songs" && !loading && !error && found.length === 0 ? <Empty text="Hech narsa topilmadi" /> : null}
       <View style={{ marginTop: 10 }}>
-        {found.map((t, i) => (
+        {(mode === "songs" ? found : []).map((t, i) => (
           <TrackRow
             key={t.id}
             t={t}
