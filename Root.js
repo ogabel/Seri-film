@@ -5,6 +5,7 @@ import { PlayerProvider } from "./PlayerContext";
 import MiniPlayer from "./MiniPlayer";
 import FullPlayer from "./FullPlayer";
 import TrackSheet from "./TrackSheet";
+import { SocialProvider } from "./Social";
 
 export default function Root() {
   const [show, setShow] = useState(true);
@@ -31,7 +32,9 @@ export default function Root() {
   return (
     <View style={styles.root}>
            <PlayerProvider>
-        <App />
+        <SocialProvider>
+          <App />
+        </SocialProvider>
         <MiniPlayer />
         <FullPlayer />
         <TrackSheet />
