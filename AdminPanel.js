@@ -15,6 +15,7 @@ import * as ImagePicker from "expo-image-picker";
 
 import TrackAdmin from "./TrackAdmin";
 import ChatAdmin from "./ChatAdmin";
+import StatsAdmin from "./StatsAdmin";
 
 const CODE_TTL_SECONDS = 300; // 5 daqiqa
 
