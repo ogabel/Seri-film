@@ -329,8 +329,10 @@ export default function App() {
         <Text style={[styles.logoSmall, { color: textCol }]}>
           SERI <Text style={{ color: RED }}>MUSIC</Text>
         </Text>
-        <Text style={[styles.muted, { color: mutedCol }]}>
-                     {handle || ""}
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+  <ChatButton />
+  <Text style={[styles.muted, { color: mutedCol }]}>{handle || ""}</Text>
+</View>
         </Text>
       </View>
 
