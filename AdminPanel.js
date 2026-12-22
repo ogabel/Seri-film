@@ -26,7 +26,7 @@ const EMPTY = {
   release_year: "",
   genres: "Drama",
   is_series: false,
-};
+}; 
 
 const EMPTY_EPISODE = {
   season_number: "1",
