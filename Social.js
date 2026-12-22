@@ -5,9 +5,25 @@ import { supabase } from "./src/supabase";
 import { FadeIn, PressScale, RED } from "./GlassUI";
 import { AvatarFrame, FxName, ProfileBackground } from "./Cosmetics";
 import Leaderboard from "./Leaderboard";
+import Chat from "./Chat";
 
 const Ctx = createContext(null);
 export const useSocial = () => useContext(Ctx);
+
+// Tepadagi chat tugmasi (o'qilmagan xabarlar soni bilan)
+export function ChatButton() {
+  const s = useContext(Ctx);
+  return (
+    <Pressable onPress={() => s?.openChat()} hitSlop={10} style={{ padding: 4 }}>
+      <Ionicons name="chatbubble-ellipses" size={24} color="#fff" />
+      {s?.unread > 0 ? (
+        <View style={st.ub}>
+          <Text style={st.ubTxt}>{s.unread > 99 ? "99+" : String(s.unread)}</Text>
+        </View>
+      ) : null}
+    </Pressable>
+  );
+}
 
 // Follow tugmasi (qatorlarda va profilda)
 export function FollowBtn({ userId, following, onChange, small }) {
@@ -72,7 +88,7 @@ function ListModal({ list, onClose, onOpen }) {
   );
 }
 
-function ProfileModal({ id, onClose, onList }) {
+function ProfileModal({ id, onClose, onList, onChat }) {
   const [p, setP] = useState(null);
   useEffect(() => {
     if (!id) return;
@@ -119,6 +135,12 @@ function ProfileModal({ id, onClose, onList }) {
                 following={p.i_follow}
                 onChange={(d) => setP((x) => ({ ...x, i_follow: d.following, followers: d.followers }))}
               />
+              {mutual ? (
+                <Pressable onPress={() => onChat(p.user_id)} style={[st.fbtn, st.fOn, { marginTop: 12, flexDirection: "row" }]}>
+                  <Ionicons name="chatbubble-ellipses" size={16} color="#fff" />
+                  <Text style={[st.fTxt, { marginLeft: 8 }]}>Chat</Text>
+                </Pressable>
+              ) : null}
             </View>
           </FadeIn>
         ) : null}
@@ -131,19 +153,60 @@ export function SocialProvider({ children }) {
   const [profileId, setProfileId] = useState(null);
   const [list, setList] = useState(null);
   const [lb, setLb] = useState(false);
+  const [chat, setChat] = useState(null); // null | { peer }
+  const [unread, setUnread] = useState(0);
+  const [tick, setTick] = useState(0);
+  const [uid, setUid] = useState(null);
+
+  const refreshUnread = useCallback(async () => {
+    const { data } = await supabase.rpc("chat_unread_total");
+    setUnread(Number(data) || 0);
+  }, []);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setUid(data?.session?.user?.id || null));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setUid(s?.user?.id || null));
+    return () => sub?.subscription?.unsubscribe();
+  }, []);
+
+  // Yangi xabar real vaqtda keladi
+  useEffect(() => {
+    if (!uid) {
+      setUnread(0);
+      return undefined;
+    }
+    refreshUnread();
+    const ch = supabase
+      .channel(`chat-${uid}`)
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_messages", filter: `receiver_id=eq.${uid}` }, () => {
+        setTick((n) => n + 1);
+        refreshUnread();
+      })
+      .subscribe();
+    return () => {
+      supabase.removeChannel(ch);
+    };
+  }, [uid, refreshUnread]);
   const openProfile = useCallback((id) => {
     setList(null);
     setProfileId(id);
   }, []);
   const value = useMemo(
-    () => ({ openProfile, openFollows: (userId, kind) => setList({ userId, kind }), openLeaderboard: () => setLb(true) }),
-    [openProfile]
+    () => ({
+      openProfile,
+      openFollows: (userId, kind) => setList({ userId, kind }),
+      openLeaderboard: () => setLb(true),
+      openChat: (peerId) => setChat({ peer: peerId || null }),
+      unread,
+    }),
+    [openProfile, unread]
   );
   return (
     <Ctx.Provider value={value}>
       {children}
       <Leaderboard visible={lb} onClose={() => setLb(false)} onOpen={openProfile} />
-      <ProfileModal id={profileId} onClose={() => setProfileId(null)} onList={setList} />
+      <ProfileModal id={profileId} onClose={() => setProfileId(null)} onList={setList} onChat={(id) => setChat({ peer: id })} />
+      <Chat visible={!!chat} peerId={chat?.peer} tick={tick} onClose={() => { setChat(null); refreshUnread(); }} onOpenProfile={openProfile} onChanged={refreshUnread} />
       <ListModal list={list} onClose={() => setList(null)} onOpen={openProfile} />
     </Ctx.Provider>
   );
@@ -163,6 +226,8 @@ const st = StyleSheet.create({
   fTxt: { color: "#fff", fontWeight: "800", fontSize: 13 },
   badge: { color: "#22c55e", fontWeight: "800", fontSize: 12, marginTop: 6 },
   stats: { flexDirection: "row", gap: 28, marginVertical: 22 },
+  ub: { position: "absolute", right: -4, top: -4, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: RED, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
+  ubTxt: { color: "#fff", fontSize: 10, fontWeight: "900" },
   stat: { alignItems: "center", minWidth: 70 },
   statN: { color: "#fff", fontSize: 22, fontWeight: "900" },
   statL: { color: "#a4a8b6", fontSize: 12, marginTop: 2 },
