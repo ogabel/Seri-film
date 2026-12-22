@@ -693,6 +693,8 @@ export default function AdminPanel({ onRefresh }) {
         <TrackAdmin />
       ) : page === "chat" ? (
         <ChatAdmin />
+      ) : page === "stats" ? (
+        <StatsAdmin />
       ) : page === "movies" ? (
         <>
           <View style={s.row}>
