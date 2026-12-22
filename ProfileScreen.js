@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
@@ -6,6 +6,7 @@ import { supabase } from "./src/supabase";
 import { FadeIn, GlassCard, PressScale, RED } from "./GlassUI";
 import { AvatarFrame, FxName, ProfileBackground, useCosmetics } from "./Cosmetics";
 import DiamondShop from "./DiamondShop";
+import { useSocial } from "./Social";
 
 const CYAN = "#22d3ee";
 
@@ -27,6 +28,12 @@ export default function ProfileScreen({ user, profile, handle, onSettings, onPre
   const cos = useCosmetics(user?.id);
   const [shop, setShop] = useState(false);
   const [upBusy, setUpBusy] = useState(false);
+  const social = useSocial();
+  const [stats, setStats] = useState({ followers: 0, following: 0 });
+  useEffect(() => {
+    if (!user?.id) return;
+    supabase.rpc("get_profile", { p_user_id: user.id }).then(({ data }) => data?.ok && setStats(data));
+  }, [user?.id, shop]);
   const name = handle || "Foydalanuvchi";
   const letter = (handle?.[0] || "?").toUpperCase();
   const fx = cos.fx || {};
@@ -69,7 +76,17 @@ export default function ProfileScreen({ user, profile, handle, onSettings, onPre
             </Pressable>
             <FxName text={name} fx={fx.name_fx} size={26} style={{ marginTop: 10 }} />
             <Text style={st.mail}>{user?.email}</Text>
-            <View style={{ flexDirection: "row", gap: 8, marginTop: 10 }}>
+            <View style={{ flexDirection: "row", gap: 26, marginTop: 14 }}>
+              <Pressable style={{ alignItems: "center" }} onPress={() => social?.openFollows(user.id, "followers")}>
+                <Text style={st.statN}>{stats.followers}</Text>
+                <Text style={st.statL}>Followers</Text>
+              </Pressable>
+              <Pressable style={{ alignItems: "center" }} onPress={() => social?.openFollows(user.id, "following")}>
+                <Text style={st.statN}>{stats.following}</Text>
+                <Text style={st.statL}>Following</Text>
+              </Pressable>
+            </View>
+            <View style={{ flexDirection: "row", gap: 8, marginTop: 12 }}>
               <Pressable onPress={() => setShop(true)} style={st.chip}>
                 <Ionicons name="diamond" size={14} color={CYAN} />
                 <Text style={st.chipTxt}>{cos.balance}</Text>
@@ -89,6 +106,7 @@ export default function ProfileScreen({ user, profile, handle, onSettings, onPre
             <Btn icon="settings" title="Sozlamalar" onPress={onSettings} />
             <Btn icon="star" title="Premium" onPress={onPremium} tone="#ffc233" />
             <Btn icon="diamond" title="Almaz" sub="bezaklar va narxlar" onPress={() => setShop(true)} tone={CYAN} />
+            <Btn icon="trophy" title="Reyting" sub="eng ko'p tinglaganlar" onPress={() => social?.openLeaderboard()} tone="#a855f7" />
             {profile?.role === "admin" ? <Btn icon="construct" title="Admin panel" onPress={onAdmin} tone={RED} /> : null}
             <Btn icon="log-out" title="Chiqish" onPress={onLogout} />
           </GlassCard>
@@ -103,6 +121,8 @@ const st = StyleSheet.create({
   cam: { position: "absolute", right: 10, bottom: 10, width: 30, height: 30, borderRadius: 15, backgroundColor: RED, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: "#080a12" },
   mail: { color: "#a4a8b6", fontSize: 13, marginTop: 4 },
   chip: { flexDirection: "row", alignItems: "center", paddingHorizontal: 12, height: 32, borderRadius: 16, borderWidth: 1.2, borderColor: CYAN, backgroundColor: "#ffffff10" },
+  statN: { color: "#fff", fontSize: 20, fontWeight: "900" },
+  statL: { color: "#a4a8b6", fontSize: 12, marginTop: 2 },
   chipTxt: { color: "#fff", fontWeight: "800", marginLeft: 6, fontSize: 13 },
   btn: { flexDirection: "row", alignItems: "center", padding: 14, borderRadius: 16, borderWidth: 1.2, marginBottom: 10 },
   btnTxt: { color: "#fff", fontWeight: "800", fontSize: 15, marginLeft: 12, flex: 1 },
