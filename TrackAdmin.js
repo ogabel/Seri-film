@@ -13,6 +13,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { supabase } from "./src/supabase";
 import { FadeIn, FloatOrb, GlassCard, PressScale, RED } from "./GlassUI";
+import BulkAdd from "./BulkAdd";
 
 // Admin: qo'shiqlarni qo'shish, tahrirlash, nashr qilish, o'chirish.
 // Har bir qo'shiq uchun litsenziya va manba majburiy (qonuniy tomondan xavfsizlik uchun).
