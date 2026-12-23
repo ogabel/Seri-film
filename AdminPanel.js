@@ -701,6 +701,8 @@ export default function AdminPanel({ onRefresh }) {
         <ChatAdmin />
       ) : page === "stats" ? (
         <StatsAdmin />
+      ) : page === "guard" ? (
+        <GuardAdmin />
       ) : page === "movies" ? (
         <>
           <View style={s.row}>
