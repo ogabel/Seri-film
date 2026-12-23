@@ -1,3 +1,4 @@
+import { openArtist } from "./artistBus";
 import React, { useEffect, useRef, useState } from "react";
 import { Alert, Animated, Easing, Modal, PanResponder, Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -153,7 +154,7 @@ export default function FullPlayer() {
               </View>
             </View>
             <Text style={st.title} numberOfLines={2}>{t.title}</Text>
-            <Text style={st.artist} numberOfLines={1}>{t.artist}{t.album ? ` • ${t.album}` : ""}</Text>
+            <Text style={st.artist} numberOfLines={1} onPress={() => { p.closeFull(); setTimeout(() => openArtist(t.artist), 300); }}>{t.artist}{t.album ? ` • ${t.album}` : ""}</Text>
           </FadeIn>
         ) : null}
 
