@@ -5,6 +5,7 @@ import { supabase } from "./src/supabase";
 import { FadeIn, PressScale } from "./GlassUI";
 import { Cover } from "./MiniPlayer";
 import { fmtTime, trackColor } from "./PlayerContext";
+import { openArtist } from "./artistBus";
 
 export const GENRES = ["Barchasi", "Pop", "Rep", "Rok", "Estrada", "Xalq", "Lo-fi"];
 
@@ -67,7 +68,7 @@ export function TrackCard({ t, onPress, active, index = 0, darkMode = true }) {
             </View>
           ) : null}
           <Text style={[st.cTitle, { color: darkMode ? "#fff" : "#111318" }]} numberOfLines={1}>{t.title}</Text>
-          <Text style={st.cArtist} numberOfLines={1}>{t.artist}</Text>
+          <Text style={st.cArtist} numberOfLines={1} onPress={() => openArtist(t.artist)}>{t.artist}</Text>
         </View>
       </PressScale>
     </FadeIn>
@@ -86,7 +87,7 @@ export function TrackRow({ t, onPress, active, liked, onLike, onMore, right, ind
           <View style={{ flex: 1, marginHorizontal: 12 }}>
             <Text style={[st.rTitle, { color: darkMode ? "#fff" : "#111318" }]} numberOfLines={1}>{t.title}</Text>
             <Text style={st.cArtist} numberOfLines={1}>
-              {t.artist}{t.duration_sec ? ` • ${fmtTime(t.duration_sec)}` : ""}
+              <Text onPress={() => openArtist(t.artist)}>{t.artist}</Text>{t.duration_sec ? ` • ${fmtTime(t.duration_sec)}` : ""}
             </Text>
           </View>
           {active ? <Ionicons name="volume-high" size={18} color={c} style={{ marginRight: 10 }} /> : null}
