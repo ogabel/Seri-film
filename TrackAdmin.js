@@ -305,7 +305,7 @@ export default function TrackAdmin() {
           </Text>
         </GlassCard>
       </FadeIn>
-
+      <BulkAdd onDone={load} />
       <FadeIn delay={120}>
         <GlassCard style={{ padding: 16, marginTop: 12 }} tint={GOLD}>
           <Text style={s.h3}>{editId ? "Qo'shiqni tahrirlash" : "Yangi qo'shiq"}</Text>
