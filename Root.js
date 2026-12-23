@@ -5,6 +5,7 @@ import { PlayerProvider } from "./PlayerContext";
 import MiniPlayer from "./MiniPlayer";
 import FullPlayer from "./FullPlayer";
 import TrackSheet from "./TrackSheet";
+import ArtistSheet from "./ArtistSheet";
 import { SocialProvider } from "./Social";
 
 export default function Root() {
@@ -38,6 +39,7 @@ export default function Root() {
         <MiniPlayer />
         <FullPlayer />
         <TrackSheet />
+        <ArtistSheet />
       </PlayerProvider>
       {show && (
         <Animated.View
