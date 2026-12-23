@@ -1,6 +1,9 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from "react-native";
-import { FadeIn, FloatOrb, GlassCard, GlassChip, GlassInput, PulseText, RED } from "./GlassUI";
+import { supabase } from "./src/supabase";
+import { Cover } from "./MiniPlayer";
+import { openArtist, artistKey } from "./artistBus";
+import { FadeIn, FloatOrb, GlassCard, GlassChip, GlassInput, PressScale, PulseText, RED } from "./GlassUI";
 import { usePlayer } from "./PlayerContext";
 import { GENRES, TrackCard, TrackRow, useLikes, useTracks } from "./MusicParts";
 import PlaylistsView from "./PlaylistsView";
@@ -31,7 +34,32 @@ export function MusicHome({ user, darkMode = true }) {
     () => (genre === "Barchasi" ? tracks : tracks.filter((t) => (t.genres || []).some((g) => g.toLowerCase() === genre.toLowerCase()))),
     [tracks, genre]
   );
-  const popular = useMemo(() => [...list].sort((a, b) => b.play_count - a.play_count).slice(0, 10), [list]);
+  const [weekly, setWeekly] = useState(null); // [{track_id, plays}]
+  useEffect(() => {
+    supabase.rpc("weekly_top", { p_limit: 10 }).then(({ data }) => setWeekly(Array.isArray(data) ? data : []));
+  }, [tracks.length]);
+  const popular = useMemo(() => {
+    const byId = new Map(tracks.map((t) => [t.id, t]));
+    const fromWeek = (weekly || []).map((w) => byId.get(w.track_id)).filter(Boolean);
+    return fromWeek.length >= 3 ? fromWeek : [...tracks].sort((a, b) => b.play_count - a.play_count).slice(0, 10);
+  }, [weekly, tracks]);
+  const weekPlays = useMemo(() => new Map((weekly || []).map((w) => [w.track_id, w.plays])), [weekly]);
+  const dayTrack = useMemo(() => {
+    if (!tracks.length) return null;
+    const d = new Date();
+    const key = d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate();
+    const sorted = [...tracks].sort((a, b) => a.id - b.id);
+    return sorted[key % sorted.length];
+  }, [tracks]);
+  const artists = useMemo(() => {
+    const m = new Map();
+    tracks.forEach((t) => {
+      const k = artistKey(t.artist);
+      if (!m.has(k)) m.set(k, { name: t.artist, t, n: 0 });
+      m.get(k).n += 1;
+    });
+    return [...m.values()].sort((a, b) => b.n - a.n).slice(0, 20);
+  }, [tracks]);
   const play = (t, l) => p?.playTrack(t, l);
 
   return (
@@ -58,6 +86,25 @@ export function MusicHome({ user, darkMode = true }) {
         </ScrollView>
       </FadeIn>
 
+      {dayTrack ? (
+        <FadeIn delay={260}>
+          <PressScale onPress={() => play(dayTrack, tracks)}>
+            <GlassCard darkMode={darkMode} style={{ marginHorizontal: 14, marginTop: 6, padding: 14, flexDirection: "row", alignItems: "center" }}>
+              <FloatOrb size={130} color="#ffc233" base={0.5} drift={10} duration={4800} style={{ top: -40, right: -30 }} />
+              <Cover track={dayTrack} size={84} radius={18} />
+              <View style={{ flex: 1, marginHorizontal: 14 }}>
+                <Text style={{ color: "#ffc233", fontWeight: "900", fontSize: 11, letterSpacing: 1.5 }}>⭐ KUN QO'SHIG'I</Text>
+                <Text style={{ color: textCol, fontSize: 18, fontWeight: "900", marginTop: 4 }} numberOfLines={1}>{dayTrack.title}</Text>
+                <Text style={{ color: MUTED, marginTop: 2 }} numberOfLines={1} onPress={() => openArtist(dayTrack.artist)}>{dayTrack.artist}</Text>
+              </View>
+              <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: RED, alignItems: "center", justifyContent: "center" }}>
+                <Text style={{ color: "#fff", fontSize: 18 }}>▶</Text>
+              </View>
+            </GlassCard>
+          </PressScale>
+        </FadeIn>
+      ) : null}
+
       <Warn error={error} available={p?.available} />
       {loading ? <ActivityIndicator color={RED} style={{ marginTop: 30 }} /> : null}
       {!loading && !error && list.length === 0 ? <Empty text="Hozircha qo'shiq yo'q. Admin panelidan qo'shiq qo'shing." /> : null}
@@ -71,13 +118,14 @@ export function MusicHome({ user, darkMode = true }) {
             ))}
           </ScrollView>
 
-          <Text style={{ color: textCol, fontSize: 19, fontWeight: "900", marginHorizontal: 14, marginTop: 22, marginBottom: 10 }}>Mashhur</Text>
+          <Text style={{ color: textCol, fontSize: 19, fontWeight: "900", marginHorizontal: 14, marginTop: 22, marginBottom: 10 }}>🔥 Haftalik top 10</Text>
           {popular.map((t, i) => (
             <TrackRow
               key={t.id}
               t={t}
               index={i}
               rank={i + 1}
+              right={weekPlays.get(t.id) ? <Text style={{ color: MUTED, fontSize: 11, marginRight: 10 }}>▶ {weekPlays.get(t.id)}</Text> : null}
               darkMode={darkMode}
               active={p?.track?.id === t.id}
               liked={ids.includes(t.id)}
@@ -86,6 +134,23 @@ export function MusicHome({ user, darkMode = true }) {
               onPress={() => play(t, popular)}
             />
           ))}
+
+          {artists.length > 0 ? (
+            <>
+              <Text style={{ color: textCol, fontSize: 19, fontWeight: "900", marginHorizontal: 14, marginTop: 22, marginBottom: 10 }}>Ijrochilar</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 14 }}>
+                {artists.map((a) => (
+                  <PressScale key={a.name} onPress={() => openArtist(a.name)}>
+                    <View style={{ width: 88, alignItems: "center", marginRight: 10 }}>
+                      <Cover track={a.t} size={72} radius={36} />
+                      <Text style={{ color: textCol, fontWeight: "700", fontSize: 12, marginTop: 6 }} numberOfLines={1}>{a.name}</Text>
+                      <Text style={{ color: MUTED, fontSize: 11 }}>{a.n} ta qo'shiq</Text>
+                    </View>
+                  </PressScale>
+                ))}
+              </ScrollView>
+            </>
+          ) : null}
         </>
       ) : null}
     </ScrollView>
