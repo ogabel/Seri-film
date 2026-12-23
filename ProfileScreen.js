@@ -111,7 +111,7 @@ export default function ProfileScreen({ user, profile, handle, onSettings, onPre
             <Btn icon="star" title="Premium" onPress={onPremium} tone="#ffc233" />
             <Btn icon="diamond" title="Almaz" sub="bezaklar va narxlar" onPress={() => setShop(true)} tone={CYAN} />
             <Btn icon="trophy" title="Reyting" sub="eng ko'p tinglaganlar" onPress={() => social?.openLeaderboard()} tone="#a855f7" />
-            {profile?.role === "admin" ? <Btn icon="construct" title="Admin panel" onPress={onAdmin} tone={RED} /> : null}
+            {profile?.role === "admin" || profile?.role === "moderator" ? <Btn icon="construct" title={profile?.role === "admin" ? "Admin panel" : "Moderator paneli"} onPress={onAdmin} tone={RED} /> : null}
             <Btn icon="log-out" title="Chiqish" onPress={onLogout} />
           </GlassCard>
         </FadeIn>
