@@ -433,7 +433,7 @@ export default function App() {
               onPress={() => setPremiumVisible(true)}
               darkMode={darkMode}
             />
-            {profile?.role === "admin" && (
+                       {(profile?.role === "admin" || profile?.role === "moderator") && (
               <GlassButton
                 title={t.adminBtn}
                 onPress={() => {
