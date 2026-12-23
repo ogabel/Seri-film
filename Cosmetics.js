@@ -83,7 +83,34 @@ export function AvatarFrame({ uri, size = 100, frame, letter = "?", pad = 22 }) 
   );
 }
 
-export function FxName({ text, fx, size = 22, style }) {
+const BADGES = {
+  owner: { t: "👑 EGA", c: "#ffc233" },
+  admin: { t: "ADMIN", c: "#ff3b4e" },
+  mod: { t: "MOD", c: "#22d3ee" },
+};
+
+export function RoleBadge({ badge, size = 10 }) {
+  const b = BADGES[badge];
+  if (!b) return null;
+  return (
+    <View style={{ borderWidth: 1, borderColor: b.c, backgroundColor: b.c + "28", borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 }}>
+      <Text style={{ color: b.c, fontSize: size, fontWeight: "900", letterSpacing: 0.5 }}>{b.t}</Text>
+    </View>
+  );
+}
+
+export function FxName({ text, fx, size = 22, style, badge }) {
+  const name = <FxText text={text} fx={fx} size={size} style={badge ? null : style} />;
+  if (!BADGES[badge]) return name;
+  return (
+    <View style={[{ flexDirection: "row", alignItems: "center", gap: 7 }, style]}>
+      {name}
+      <RoleBadge badge={badge} size={Math.max(9, Math.round(size * 0.45))} />
+    </View>
+  );
+}
+
+function FxText({ text, fx, size, style }) {
   const cfg = NAME_FX[fx];
   const v = useLoop(cfg ? cfg.ms : 0, false);
   const base = { fontSize: size, fontWeight: "900", color: "#fff" };
