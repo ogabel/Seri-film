@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, RefreshControl, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Image, RefreshControl, ScrollView, Text, View } from "react-native";
 import { supabase } from "./src/supabase";
 import { Cover } from "./MiniPlayer";
 import { openArtist, artistKey } from "./artistBus";
@@ -51,6 +51,14 @@ export function MusicHome({ user, darkMode = true }) {
     const sorted = [...tracks].sort((a, b) => a.id - b.id);
     return sorted[key % sorted.length];
   }, [tracks]);
+  const [photos, setPhotos] = useState({});
+  useEffect(() => {
+    supabase.from("artist_photos").select("artist_key, photo_url").then(({ data }) => {
+      const m = {};
+      (data || []).forEach((r) => (m[r.artist_key] = r.photo_url));
+      setPhotos(m);
+    });
+  }, [tracks.length]);
   const artists = useMemo(() => {
     const m = new Map();
     tracks.forEach((t) => {
@@ -142,7 +150,11 @@ export function MusicHome({ user, darkMode = true }) {
                 {artists.map((a) => (
                   <PressScale key={a.name} onPress={() => openArtist(a.name)}>
                     <View style={{ width: 88, alignItems: "center", marginRight: 10 }}>
-                      <Cover track={a.t} size={72} radius={36} />
+                      {photos[artistKey(a.name)] ? (
+                        <Image source={{ uri: photos[artistKey(a.name)] }} style={{ width: 72, height: 72, borderRadius: 36 }} />
+                      ) : (
+                        <Cover track={a.t} size={72} radius={36} />
+                      )}
                       <Text style={{ color: textCol, fontWeight: "700", fontSize: 12, marginTop: 6 }} numberOfLines={1}>{a.name}</Text>
                       <Text style={{ color: MUTED, fontSize: 11 }}>{a.n} ta qo'shiq</Text>
                     </View>
