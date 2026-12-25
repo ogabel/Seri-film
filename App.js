@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import AdminPanel from "./AdminPanel";
 import ModeratorPanel from "./ModeratorPanel";
+import BattleScreen from "./BattleScreen";
 import {
   ActivityIndicator,
   Alert,
