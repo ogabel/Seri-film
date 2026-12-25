@@ -65,7 +65,7 @@ function formatTimer(sec) {
 }
 
 export default function AdminPanel({ onRefresh }) {
-  const [page, setPage] = useState("movies");
+  const [page, setPage] = useState("tracks");
   const [form, setForm] = useState(EMPTY);
   const [editId, setEditId] = useState(null);
   const [movies, setMovies] = useState([]);
