@@ -51,7 +51,7 @@ export function UserRow({ u, onPress, showFollow = true, right }) {
     <Pressable onPress={onPress} style={st.row}>
       <AvatarFrame uri={u.avatar_url} size={40} pad={12} frame={u.frame} letter={(u.username?.[0] || "?").toUpperCase()} />
       <View style={{ flex: 1, marginLeft: 10 }}>
-        <FxName text={u.username} fx={u.name_fx} size={16} badge={u.badge} />
+        <FxName text={u.username} fx={u.name_fx} size={16} badge={u.badge} streak={u.streak} />
       </View>
       {right || null}
       {showFollow ? <FollowBtn small userId={u.user_id} following={on} onChange={(d) => setOn(d.following)} /> : null}
@@ -114,7 +114,7 @@ function ProfileModal({ id, onClose, onList, onChat }) {
           <FadeIn>
             <View style={{ alignItems: "center", marginTop: 20 }}>
               <AvatarFrame uri={p.avatar_url} size={104} frame={p.frame} letter={letter} />
-              <FxName text={p.username} fx={p.name_fx} size={26} badge={p.badge} style={{ marginTop: 10 }} />
+              <FxName text={p.username} fx={p.name_fx} size={26} badge={p.badge} streak={p.streak} style={{ marginTop: 10 }} />
               {mutual ? <Text style={st.badge}>Do'stlar</Text> : p.follows_me ? <Text style={st.badge}>Sizga follow bosgan</Text> : null}
               <View style={st.stats}>
                 <Pressable style={st.stat} onPress={() => onList({ userId: p.user_id, kind: "followers" })}>
