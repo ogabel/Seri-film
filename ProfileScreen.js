@@ -31,8 +31,10 @@ export default function ProfileScreen({ user, profile, handle, onSettings, onPre
   const social = useSocial();
   const [stats, setStats] = useState({ followers: 0, following: 0 });
   const [myBadge, setMyBadge] = useState(null);
+  const [myStreak, setMyStreak] = useState(0);
   useEffect(() => {
     supabase.rpc("my_badge").then(({ data }) => setMyBadge(data || null));
+    supabase.rpc("my_streak").then(({ data }) => setMyStreak(data?.current || 0));
   }, [user?.id]);
   useEffect(() => {
     if (!user?.id) return;
@@ -78,7 +80,7 @@ export default function ProfileScreen({ user, profile, handle, onSettings, onPre
                 {upBusy ? <ActivityIndicator size="small" color="#fff" /> : <Ionicons name="camera" size={15} color="#fff" />}
               </View>
             </Pressable>
-            <FxName text={name} fx={fx.name_fx} size={26} badge={myBadge} style={{ marginTop: 10 }} />
+            <FxName text={name} fx={fx.name_fx} size={26} badge={myBadge} streak={myStreak} style={{ marginTop: 10 }} />
             <Text style={st.mail}>{user?.email}</Text>
             <View style={{ flexDirection: "row", gap: 26, marginTop: 14 }}>
               <Pressable style={{ alignItems: "center" }} onPress={() => social?.openFollows(user.id, "followers")}>
