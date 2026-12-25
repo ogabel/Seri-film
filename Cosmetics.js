@@ -99,13 +99,27 @@ export function RoleBadge({ badge, size = 10 }) {
   );
 }
 
-export function FxName({ text, fx, size = 22, style, badge }) {
-  const name = <FxText text={text} fx={fx} size={size} style={badge ? null : style} />;
-  if (!BADGES[badge]) return name;
+export function StreakFlame({ n, size = 10 }) {
+  const v = Number(n) || 0;
+  if (v < 1) return null;
   return (
-    <View style={[{ flexDirection: "row", alignItems: "center", gap: 7 }, style]}>
+    <View style={{ flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: "#ff8a1f", backgroundColor: "#ff8a1f28", borderRadius: 8, paddingHorizontal: 5, paddingVertical: 1 }}>
+      <Text style={{ fontSize: size + 1 }}>🔥</Text>
+      <Text style={{ color: "#ffb04d", fontSize: size, fontWeight: "900", marginLeft: 2 }}>{v}</Text>
+    </View>
+  );
+}
+
+export function FxName({ text, fx, size = 22, style, badge, streak }) {
+  const hasExtra = !!BADGES[badge] || Number(streak) > 0;
+  const name = <FxText text={text} fx={fx} size={size} style={hasExtra ? null : style} />;
+  if (!hasExtra) return name;
+  const small = Math.max(9, Math.round(size * 0.45));
+  return (
+    <View style={[{ flexDirection: "row", alignItems: "center", gap: 7, flexWrap: "wrap" }, style]}>
       {name}
-      <RoleBadge badge={badge} size={Math.max(9, Math.round(size * 0.45))} />
+      <RoleBadge badge={badge} size={small} />
+      <StreakFlame n={streak} size={small} />
     </View>
   );
 }
