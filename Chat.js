@@ -77,7 +77,7 @@ function Conversation({ peer, me, tick, onBack, onProfile, onRead }) {
         <Pressable onPress={() => onProfile(peer.peer_id)} style={st.peerHead}>
           <AvatarFrame uri={peer.avatar_url} size={34} pad={10} frame={peer.frame} letter={(peer.username?.[0] || "?").toUpperCase()} />
           <View style={{ marginLeft: 8 }}>
-            <FxName text={peer.username} fx={peer.name_fx} size={16} badge={peer.badge} />
+            <FxName text={peer.username} fx={peer.name_fx} size={16} badge={peer.badge} streak={peer.streak} />
           </View>
         </Pressable>
         <Pressable onPress={() => setSheet("menu")} hitSlop={12} style={st.round}>
@@ -224,7 +224,7 @@ export default function Chat({ visible, peerId, tick, onClose, onOpenProfile, on
                   <Pressable onPress={() => setPeer(r)} style={st.row}>
                     <AvatarFrame uri={r.avatar_url} size={44} pad={12} frame={r.frame} letter={(r.username?.[0] || "?").toUpperCase()} />
                     <View style={{ flex: 1, marginLeft: 10 }}>
-                      <FxName text={r.username} fx={r.name_fx} size={16} badge={r.badge} />
+                      <FxName text={r.username} fx={r.name_fx} size={16} badge={r.badge} streak={r.streak} />
                       <Text style={[st.prev, Number(r.unread) > 0 && { color: "#fff", fontWeight: "700" }]} numberOfLines={1}>
                         {r.last_body ? `${r.last_mine ? "Siz: " : ""}${r.last_body}` : "Yozishni boshlang"}
                       </Text>
