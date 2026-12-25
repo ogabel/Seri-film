@@ -374,6 +374,8 @@ export default function App() {
             />
           )}
         />
+      ) : tab === "battle" ? (
+        <BattleScreen />
       ) : tab === "game" ? (
         <QuizScreen
           user={session.user}
