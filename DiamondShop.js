@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "./src/supabase";
 import { FadeIn, FloatOrb, GlassCard, PressScale, RED } from "./GlassUI";
 import { AvatarFrame, FxName, ProfileBackground } from "./Cosmetics";
+import { Viz } from "./Visualizers";
 
 const TELEGRAM_USERNAME = "Maxsudov9657"; // almaz sotib olish uchun aloqa
 const CYAN = "#22d3ee";
@@ -11,11 +12,18 @@ const KINDS = [
   ["frame", "Avatar ramkalari"],
   ["name_fx", "Nik effektlari"],
   ["bg", "Profil fonlari"],
+  ["viz", "Pleyer vizualizatorlari"],
 ];
 
 function Preview({ item, letter }) {
   if (item.kind === "frame") return <AvatarFrame size={52} frame={item.id} letter={letter} />;
   if (item.kind === "name_fx") return <FxName text="Nik" fx={item.id} size={22} />;
+  if (item.kind === "viz")
+    return (
+      <View style={st.bgBox}>
+        <Viz id={item.id} color={RED} compact />
+      </View>
+    );
   return (
     <View style={st.bgBox}>
       <ProfileBackground bg={item.id} compact />
