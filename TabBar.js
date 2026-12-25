@@ -24,6 +24,7 @@ export default function TabBar({ tab, setTab, lang = "uz", darkMode = true }) {
   const items = [
     { key: "home", label: isRu ? "Главная" : "Asosiy", icon: "home" },
     { key: "search", label: isRu ? "Поиск" : "Qidiruv", icon: "search" },
+    { key: "battle", label: "Battle", icon: "flash" },
     {
       key: "favorites",
       label: isRu ? "Избранное" : "Sevimlilar",
