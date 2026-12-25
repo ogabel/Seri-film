@@ -53,7 +53,7 @@ export default function Leaderboard({ visible, onClose, onOpen }) {
                   </View>
                   <AvatarFrame uri={u.avatar_url} size={44} pad={12} frame={u.frame} letter={(u.username?.[0] || "?").toUpperCase()} />
                   <View style={{ flex: 1, marginLeft: 10 }}>
-                    <FxName text={u.username} fx={u.name_fx} size={16} badge={u.badge} />
+                    <FxName text={u.username} fx={u.name_fx} size={16} badge={u.badge} streak={u.streak} />
                   </View>
                   <Ionicons name="headset" size={15} color="#a4a8b6" />
                   <Text style={st.plays}>{String(u.plays)}</Text>
