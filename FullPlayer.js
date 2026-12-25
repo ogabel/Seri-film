@@ -1,4 +1,5 @@
 import { openArtist } from "./artistBus";
+import { Viz } from "./Visualizers";
 import React, { useEffect, useRef, useState } from "react";
 import { Alert, Animated, Easing, Modal, PanResponder, Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -78,11 +79,20 @@ function SeekBar({ position, duration, color, onSeek }) {
 
 export default function FullPlayer() {
   const p = usePlayer();
+  const [viz, setViz] = useState(null);
   const spin = useRef(new Animated.Value(0)).current;
   const spinLoop = useRef(null);
   const [liked, setLiked] = useState(false);
   const trackId = p?.track?.id;
   const open = !!p?.fullOpen && !!p?.track;
+  useEffect(() => {
+    if (!open) return;
+    supabase.auth.getSession().then(({ data }) => {
+      const uid = data?.session?.user?.id;
+      if (!uid) return;
+      supabase.from("user_cosmetics").select("viz").eq("user_id", uid).maybeSingle().then(({ data: r }) => setViz(r?.viz || null));
+    });
+  }, [open]);
 
   // aylanuvchi muqova
   useEffect(() => {
@@ -127,6 +137,8 @@ export default function FullPlayer() {
         <FloatOrb size={360} color={c} base={0.45} drift={30} duration={5200} style={{ top: -100, left: -90 }} />
         <FloatOrb size={300} color="#a855f7" base={0.3} drift={26} duration={6400} delay={500} style={{ bottom: 80, right: -100 }} />
         <FloatOrb size={220} color="#22d3ee" base={0.25} drift={22} duration={7000} delay={900} style={{ top: 260, right: -60 }} />
+
+        <Viz id={viz} color={c} active={!!p.playing} />
 
         <View style={st.top}>
           <Pressable onPress={p.closeFull} hitSlop={12} style={st.round}>
