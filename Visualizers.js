@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Easing, StyleSheet, View } from "react-native";
 
 // Pleyer vizualizatorlari (almazga sotiladi). Hammasi native driver bilan, active=false bo'lsa to'xtaydi.
-export const VIZ_IDS = ["viz_rings", "viz_stars", "viz_wave"];
+export const VIZ_IDS = ["viz_rings", "viz_stars", "viz_wave", "viz_galaxy"];
 const PAL = ["#ff3048", "#a855f7", "#22d3ee", "#ffc233", "#22c55e"];
 const rnd = (a, b) => a + Math.random() * (b - a);
 
@@ -238,6 +238,86 @@ function Wave({ w, h, active, compact }) {
   );
 }
 
+// ---------- 4) Yulduzli osmon: miltillovchi yulduzlar, Somon yo'li, meteor yomg'iri ----------
+function Galaxy({ w, h, active, compact }) {
+  const N = compact ? 22 : 80;
+  const K = compact ? 2 : 7;
+  const dots = useMemo(() => Array.from({ length: N }, (_, i) => ({ x: Math.random(), y: Math.random(), s: rnd(1.4, compact ? 2.6 : 3.8), d: rnd(1100, 3600), c: i % 9 === 0 ? "#ffd28a" : i % 7 === 0 ? "#9ad8ff" : "#ffffff" })), [N, compact]);
+  const tw = useRef(Array.from({ length: N }, () => new Animated.Value(0.2))).current;
+  const mets = useMemo(() => Array.from({ length: K }, () => ({ x: rnd(0.25, 1.1), y: rnd(-0.05, 0.4), len: rnd(90, 160), dur: rnd(1000, 1700), gap: rnd(900, 5200) })), [K]);
+  const mv = useRef(Array.from({ length: K }, () => new Animated.Value(0))).current;
+  const drift = useSpin(active, 90000);
+  useEffect(() => {
+    if (!active) {
+      tw.forEach((v) => v.setValue(0.5));
+      return;
+    }
+    const loops = tw.map((v, i) => {
+      const l = Animated.loop(
+        Animated.sequence([
+          Animated.timing(v, { toValue: 1, duration: dots[i].d, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+          Animated.timing(v, { toValue: 0.15, duration: dots[i].d, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        ])
+      );
+      const t = setTimeout(() => l.start(), rnd(0, 1500));
+      return { l, t };
+    });
+    const ml = mv.map((v, i) => {
+      const l = Animated.loop(
+        Animated.sequence([
+          Animated.delay(mets[i].gap),
+          Animated.timing(v, { toValue: 1, duration: mets[i].dur, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+          Animated.timing(v, { toValue: 0, duration: 0, useNativeDriver: true }),
+        ])
+      );
+      l.start();
+      return l;
+    });
+    return () => {
+      loops.forEach(({ l, t }) => {
+        clearTimeout(t);
+        l.stop();
+      });
+      ml.forEach((l) => l.stop());
+    };
+  }, [active, tw, dots, mv, mets]);
+  const band = (top, c, op, hh) => ({ position: "absolute", left: -w * 0.3, width: w * 1.6, top, height: hh, backgroundColor: c, opacity: op, borderRadius: hh / 2 });
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: "#02030c" }]} />
+      <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ rotate: "-24deg" }, { scale: 1.5 }] }]}>
+        <View style={band(h * 0.18, "#5b3cc4", 0.1, h * 0.34)} />
+        <View style={band(h * 0.28, "#22d3ee", 0.07, h * 0.18)} />
+        <View style={band(h * 0.36, "#ff3048", 0.05, h * 0.1)} />
+      </Animated.View>
+      <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ rotate: drift }, { scale: 1.45 }] }]}>
+        {dots.map((s, i) => (
+          <Animated.View key={i} style={{ position: "absolute", left: s.x * w, top: s.y * h, width: s.s, height: s.s, borderRadius: s.s / 2, backgroundColor: s.c, opacity: tw[i] }} />
+        ))}
+      </Animated.View>
+      {mets.map((m, i) => (
+        <Animated.View
+          key={i}
+          style={{
+            position: "absolute", left: m.x * w, top: m.y * h,
+            opacity: mv[i].interpolate({ inputRange: [0, 0.1, 0.8, 1], outputRange: [0, 1, 0.8, 0] }),
+            transform: [
+              { translateX: mv[i].interpolate({ inputRange: [0, 1], outputRange: [0, -w * 0.85] }) },
+              { translateY: mv[i].interpolate({ inputRange: [0, 1], outputRange: [0, w * 0.6] }) },
+            ],
+          }}
+        >
+          <View style={{ transform: [{ rotate: "-35deg" }], flexDirection: "row", alignItems: "center" }}>
+            <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: "#fff", ...glow("#9ad8ff", 10) }} />
+            <View style={{ width: m.len, height: 2, backgroundColor: "#9ad8ff", opacity: 0.55, borderRadius: 1, marginLeft: -2 }} />
+            <View style={{ width: m.len * 0.6, height: 1, backgroundColor: "#ffffff", opacity: 0.2, marginLeft: -m.len * 0.3 }} />
+          </View>
+        </Animated.View>
+      ))}
+    </View>
+  );
+}
+
 export function Viz({ id, color = "#ff3048", active = true, compact = false, style }) {
   const [size, setSize] = useState({ w: 0, h: 0 });
   if (!VIZ_IDS.includes(id)) return null;
@@ -248,7 +328,7 @@ export function Viz({ id, color = "#ff3048", active = true, compact = false, sty
       style={[StyleSheet.absoluteFill, style]}
       onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
     >
-      {size.w > 0 ? (id === "viz_rings" ? <Rings {...p} /> : id === "viz_stars" ? <Stars {...p} /> : <Wave {...p} />) : null}
+      {size.w > 0 ? (id === "viz_rings" ? <Rings {...p} /> : id === "viz_stars" ? <Stars {...p} /> : id === "viz_galaxy" ? <Galaxy {...p} /> : <Wave {...p} />) : null}
     </View>
   );
 }
