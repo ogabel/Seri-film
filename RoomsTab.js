@@ -1,16 +1,18 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Alert, FlatList, Modal, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, FlatList, Keyboard, Modal, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "./src/supabase";
 import { FadeIn, GlassCard, PressScale, RED } from "./GlassUI";
 import { AvatarFrame, FxName } from "./Cosmetics";
-import RoomScreen from "./RoomScreen";
+import { useRoom } from "./RoomProvider";
 
 // "Xona" tabi: barcha ochiq xonalar ro'yxati, yangi xona ochish
 export default function RoomsTab({ user }) {
   const [rooms, setRooms] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [active, setActive] = useState(null); // { id, initial }
+  const rm = useRoom();
+  const [ask, setAsk] = useState(null); // parol so'ralayotgan xona
+  const [pwd, setPwd] = useState("");
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
 
@@ -20,31 +22,51 @@ export default function RoomsTab({ user }) {
   }, []);
 
   useEffect(() => {
-    if (active) return;
     load();
     const t = setInterval(load, 10000);
     return () => clearInterval(t);
-  }, [load, active]);
+  }, [load]);
 
-  async function enter(r) {
+  const pause = (ms) => new Promise((res) => setTimeout(res, ms));
+
+  async function enter(r, password) {
     if (busy) return;
-    if (!r.mine && r.members >= 10) return Alert.alert("Xona to'lgan", "Bu xonada 10 kishi bor.");
+    if (rm.active) {
+      if (rm.active.id === r.id) return rm.open();
+      return Alert.alert("Avval joriy xonadan chiqing", "Boshqa xonaga kirish uchun xonangizdagi ⋯ tugmasidan «Chiqish»ni bosing.");
+    }
+    if (r.members >= 10) return Alert.alert("Xona to'lgan", "Bu xonada 10 kishi bor.");
+    if (r.has_password && password === undefined) {
+      setPwd("");
+      return setAsk(r);
+    }
     setBusy(true);
-    const { data, error } = await supabase.rpc("room_join", { p_room: r.id });
+    const { data, error } = await supabase.rpc("room_join", { p_room: r.id, p_password: password ?? null });
     setBusy(false);
     if (error || !data?.ok) return Alert.alert("Kirib bo'lmadi", error?.message || data?.error || "");
-    setActive({ id: r.id, initial: data });
+    setAsk(null);
+    Keyboard.dismiss();
+    await pause(350);
+    rm.begin(r.id, data, user?.id);
+    load();
   }
 
   async function create() {
     if (busy) return;
+    if (rm.active) {
+      setCreating(false);
+      return Alert.alert("Sizda xona bor", "Yangi xona ochish uchun avval joriy xonadan chiqing.");
+    }
     setBusy(true);
     const { data, error } = await supabase.rpc("room_create", { p_name: name });
     setBusy(false);
     if (error || !data?.ok) return Alert.alert("Xato", error?.message || data?.error || "");
     setCreating(false);
     setName("");
-    setActive({ id: data.room.id, initial: data });
+    Keyboard.dismiss();
+    await pause(350);
+    rm.begin(data.room.id, data, user?.id);
+    load();
   }
 
   return (
@@ -54,7 +76,7 @@ export default function RoomsTab({ user }) {
           <Text style={st.h}>🎧 Birga tinglash</Text>
           <Text style={st.sub}>Xonaga kiring yoki o'zingiznikini oching (10 kishigacha)</Text>
         </View>
-        <PressScale onPress={() => setCreating(true)}>
+        <PressScale onPress={() => (rm.active ? Alert.alert("Sizda xona bor", "Yangi xona ochish uchun avval joriy xonadan chiqing.") : setCreating(true))}>
           <View style={st.add}>
             <Ionicons name="add" size={20} color="#fff" />
             <Text style={st.addT}>Xona</Text>
@@ -78,7 +100,7 @@ export default function RoomsTab({ user }) {
                   <View style={{ flexDirection: "row", alignItems: "center" }}>
                     <AvatarFrame uri={r.host_avatar} size={46} pad={14} frame={r.host_frame} letter={(r.host?.[0] || "?").toUpperCase()} />
                     <View style={{ flex: 1, marginLeft: 10 }}>
-                      <Text style={st.rn} numberOfLines={1}>{r.name}</Text>
+                      <Text style={st.rn} numberOfLines={1}>{r.has_password ? "🔒 " : ""}{r.name}</Text>
                       <View style={{ flexDirection: "row", alignItems: "center" }}>
                         <Text style={st.host}>👑 </Text>
                         <FxName text={r.host || "?"} fx={r.host_fx} size={12} badge={r.host_badge} />
@@ -115,17 +137,17 @@ export default function RoomsTab({ user }) {
         </Pressable>
       </Modal>
 
-      {active ? (
-        <RoomScreen
-          roomId={active.id}
-          initial={active.initial}
-          uid={user?.id}
-          onExit={() => {
-            setActive(null);
-            load();
-          }}
-        />
-      ) : null}
+      <Modal visible={!!ask} transparent animationType="fade" onRequestClose={() => setAsk(null)}>
+        <Pressable style={st.back} onPress={() => setAsk(null)}>
+          <Pressable style={st.box} onPress={() => {}}>
+            <Text style={st.h}>🔒 Parol kerak</Text>
+            <TextInput style={st.in} value={pwd} onChangeText={setPwd} placeholder="Xona paroli" placeholderTextColor="#8a8fa3" maxLength={20} autoFocus autoCapitalize="none" />
+            <PressScale onPress={() => ask && enter(ask, pwd)}>
+              <View style={[st.go, busy && { opacity: 0.5 }]}><Text style={st.goT}>Kirish</Text></View>
+            </PressScale>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </View>
   );
 }
