@@ -7,6 +7,7 @@ import FullPlayer from "./FullPlayer";
 import TrackSheet from "./TrackSheet";
 import ArtistSheet from "./ArtistSheet";
 import { SocialProvider } from "./Social";
+import { RoomProvider } from "./RoomProvider";
 
 export default function Root() {
   const [show, setShow] = useState(true);
@@ -32,10 +33,12 @@ export default function Root() {
 
   return (
     <View style={styles.root}>
-           <PlayerProvider>
-        <SocialProvider>
-          <App />
-        </SocialProvider>
+      <PlayerProvider>
+        <RoomProvider>
+          <SocialProvider>
+            <App />
+          </SocialProvider>
+        </RoomProvider>
         <MiniPlayer />
         <FullPlayer />
         <TrackSheet />
