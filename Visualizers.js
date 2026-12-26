@@ -241,10 +241,10 @@ function Wave({ w, h, active, compact }) {
 // ---------- 4) Yulduzli osmon: miltillovchi yulduzlar, Somon yo'li, meteor yomg'iri ----------
 function Galaxy({ w, h, active, compact }) {
   const N = compact ? 22 : 80;
-  const K = compact ? 2 : 7;
+  const K = compact ? 3 : 12;
   const dots = useMemo(() => Array.from({ length: N }, (_, i) => ({ x: Math.random(), y: Math.random(), s: rnd(1.4, compact ? 2.6 : 3.8), d: rnd(1100, 3600), c: i % 9 === 0 ? "#ffd28a" : i % 7 === 0 ? "#9ad8ff" : "#ffffff" })), [N, compact]);
   const tw = useRef(Array.from({ length: N }, () => new Animated.Value(0.2))).current;
-  const mets = useMemo(() => Array.from({ length: K }, () => ({ x: rnd(0.25, 1.1), y: rnd(-0.05, 0.4), len: rnd(90, 160), dur: rnd(1000, 1700), gap: rnd(900, 5200) })), [K]);
+  const mets = useMemo(() => Array.from({ length: K }, () => ({ x: rnd(0.2, 1.2), y: rnd(-0.1, 0.95), len: rnd(90, 160), dur: rnd(1900, 3200), gap: rnd(300, 4500) })), [K]);
   const mv = useRef(Array.from({ length: K }, () => new Animated.Value(0))).current;
   const drift = useSpin(active, 90000);
   useEffect(() => {
@@ -302,8 +302,8 @@ function Galaxy({ w, h, active, compact }) {
             position: "absolute", left: m.x * w, top: m.y * h,
             opacity: mv[i].interpolate({ inputRange: [0, 0.1, 0.8, 1], outputRange: [0, 1, 0.8, 0] }),
             transform: [
-              { translateX: mv[i].interpolate({ inputRange: [0, 1], outputRange: [0, -w * 0.85] }) },
-              { translateY: mv[i].interpolate({ inputRange: [0, 1], outputRange: [0, w * 0.6] }) },
+              { translateX: mv[i].interpolate({ inputRange: [0, 1], outputRange: [0, -w * 0.6] }) },
+              { translateY: mv[i].interpolate({ inputRange: [0, 1], outputRange: [0, w * 0.42] }) },
             ],
           }}
         >
