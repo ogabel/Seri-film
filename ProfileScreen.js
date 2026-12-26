@@ -24,7 +24,7 @@ function Btn({ icon, title, onPress, tone, sub }) {
   );
 }
 
-export default function ProfileScreen({ user, profile, handle, onSettings, onPremium, onAdmin, onLogout }) {
+export default function ProfileScreen({ user, profile, handle, onSettings, onPremium, onAdmin, onGame, onLogout }) {
   const cos = useCosmetics(user?.id);
   const [shop, setShop] = useState(false);
   const [upBusy, setUpBusy] = useState(false);
@@ -111,6 +111,7 @@ export default function ProfileScreen({ user, profile, handle, onSettings, onPre
           <GlassCard style={{ margin: 14, padding: 12 }}>
             <Btn icon="settings" title="Sozlamalar" onPress={onSettings} />
             <Btn icon="star" title="Premium" onPress={onPremium} tone="#ffc233" />
+            <Btn icon="game-controller" title="O'yin" sub="kunlik viktorina" onPress={onGame} tone="#22c55e" />
             <Btn icon="diamond" title="Almaz" sub="bezaklar va narxlar" onPress={() => setShop(true)} tone={CYAN} />
             <Btn icon="trophy" title="Reyting" sub="eng ko'p tinglaganlar" onPress={() => social?.openLeaderboard()} tone="#a855f7" />
             {profile?.role === "admin" || profile?.role === "moderator" ? <Btn icon="construct" title={profile?.role === "admin" ? "Admin panel" : "Moderator paneli"} onPress={onAdmin} tone={RED} /> : null}
