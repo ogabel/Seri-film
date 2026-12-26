@@ -16,6 +16,7 @@ import useUpdateCheck from "./useUpdateCheck";
 import AdminPanel from "./AdminPanel";
 import ModeratorPanel from "./ModeratorPanel";
 import BattleScreen from "./BattleScreen";
+import RoomsTab from "./RoomsTab";
 import TabBar from "./TabBar";
 import SettingsScreen from "./SettingsScreen";
 import PremiumScreen from "./PremiumScreen";
@@ -239,6 +240,8 @@ export default function App() {
         <MusicFavorites user={session.user} darkMode={darkMode} />
       ) : tab === "battle" ? (
         <BattleScreen />
+      ) : tab === "rooms" ? (
+        <RoomsTab user={session.user} />
       ) : tab === "game" ? (
         <QuizScreen
           user={session.user}
@@ -270,6 +273,7 @@ export default function App() {
           onSettings={() => setShowSettings(true)}
           onPremium={() => setPremiumVisible(true)}
           onAdmin={() => setTab("admin")}
+          onGame={() => setTab("game")}
           onLogout={signOut}
         />
       ) : (
