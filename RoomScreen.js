@@ -6,10 +6,11 @@ import { PressScale, RED } from "./GlassUI";
 import { Cover } from "./MiniPlayer";
 import { FxName } from "./Cosmetics";
 import { usePlayer } from "./PlayerContext";
+import RoomMenus from "./RoomMenus";
 import { EMOJIS, MemberStrip, ReactionLayer, RoomBackground, fmt, useReactions } from "./RoomParts";
 
 // Birga tinglash xonasi: sinxron ijro, umumiy chat, a'zolar, reaksiyalar
-export default function RoomScreen({ roomId, initial, uid, onExit }) {
+export default function RoomScreen({ roomId, initial, uid, visible, onMinimize, onExit, onInfo }) {
   const p = usePlayer();
   const pRef = useRef(p);
   pRef.current = p;
@@ -18,6 +19,9 @@ export default function RoomScreen({ roomId, initial, uid, onExit }) {
   const [msgs, setMsgs] = useState([]);
   const [text, setText] = useState("");
   const [picker, setPicker] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [pwBox, setPwBox] = useState(false);
+  const [pw, setPw] = useState("");
   const [all, setAll] = useState([]);
   const [reacts, addReact] = useReactions();
   const offset = useRef(initial?.server_now ? new Date(initial.server_now).getTime() - Date.now() : 0);
@@ -29,6 +33,9 @@ export default function RoomScreen({ roomId, initial, uid, onExit }) {
   const listRef = useRef(null);
   const advancing = useRef(false);
   const isHost = room?.host_id === uid;
+  useEffect(() => {
+    onInfo && onInfo(members.length, !!room?.is_playing);
+  }, [members.length, room?.is_playing]); // eslint-disable-line
   const track = all.find((t) => t.id === room?.track_id) || null;
 
   const target = useCallback((r) => {
@@ -220,22 +227,42 @@ export default function RoomScreen({ roomId, initial, uid, onExit }) {
     Alert.alert(data?.ok ? "Yuborildi" : "Xato", data?.ok ? "Shikoyat adminga yuborildi." : data?.error || "");
   }
 
+  function askLeave() {
+    setMenu(false);
+    Alert.alert("Xonadan chiqasizmi?", "", [{ text: "Qolish", style: "cancel" }, { text: "Chiqish", style: "destructive", onPress: () => leave() }]);
+  }
+  async function savePw(clear) {
+    const val = clear ? "" : pw.trim();
+    if (!clear && val.length < 3) return Alert.alert("", "Parol kamida 3 belgi bo'lsin");
+    const { data, error } = await supabase.rpc("room_set_password", { p_room: roomId, p_password: val });
+    if (error || !data?.ok) return Alert.alert("Xato", error?.message || data?.error || "");
+    applyState(data);
+    setPw("");
+    setPwBox(false);
+    setMenu(false);
+    Alert.alert(clear ? "Parol olib tashlandi" : "Parol qo'yildi", clear ? "Endi xonaga hamma kira oladi." : "Yangi kirmoqchi bo'lganlardan parol so'raladi.");
+  }
+
   const pos = p?.track?.id === room?.track_id ? p?.position || 0 : 0;
   const dur = p?.track?.id === room?.track_id ? p?.duration || 0 : 0;
 
   return (
-    <Modal visible animationType="slide" onRequestClose={() => Alert.alert("Xonadan chiqasizmi?", "", [{ text: "Qolish", style: "cancel" }, { text: "Chiqish", style: "destructive", onPress: () => leave() }])} statusBarTranslucent>
+    <Modal visible={!!visible} animationType="slide" onRequestClose={onMinimize} statusBarTranslucent>
       <View style={st.root}>
         <RoomBackground playing={!!room?.is_playing} />
-        <KeyboardAvoidingView style={{ flex: 1, paddingTop: 44 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        <View style={{ flex: 1, paddingTop: 44 }}>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
           <View style={st.head}>
-            <Pressable onPress={() => leave()} hitSlop={10} style={st.back}>
+            <Pressable onPress={onMinimize} hitSlop={10} style={st.back}>
               <Ionicons name="chevron-down" size={22} color="#fff" />
             </Pressable>
             <View style={{ flex: 1, marginHorizontal: 10 }}>
               <Text style={st.name} numberOfLines={1}>{room?.name}</Text>
-              <Text style={st.sub}>{members.length}/10 kishi • {isHost ? "siz xona egasisiz" : "xona egasi boshqaradi"}</Text>
+              <Text style={st.sub}>{room?.has_password ? "🔒 " : ""}{members.length}/10 kishi • {isHost ? "siz xona egasisiz" : "xona egasi boshqaradi"}</Text>
             </View>
+            <Pressable onPress={() => setMenu((v) => !v)} hitSlop={10} style={st.back}>
+              <Ionicons name="ellipsis-horizontal" size={22} color="#fff" />
+            </Pressable>
           </View>
 
           <MemberStrip members={members} playing={!!room?.is_playing} onPress={memberMenu} />
@@ -293,7 +320,10 @@ export default function RoomScreen({ roomId, initial, uid, onExit }) {
             </PressScale>
           </View>
         </KeyboardAvoidingView>
+        </View>
         <ReactionLayer items={reacts} />
+
+        <RoomMenus menu={menu} setMenu={setMenu} pwBox={pwBox} setPwBox={setPwBox} pw={pw} setPw={setPw} isHost={isHost} hasPassword={!!room?.has_password} onSave={savePw} onLeave={askLeave} />
 
         {picker ? (
           <View style={st.picker}>
