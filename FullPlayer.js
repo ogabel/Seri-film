@@ -173,8 +173,7 @@ export default function FullPlayer() {
         <FloatOrb size={300} color="#a855f7" base={0.3} drift={26} duration={6400} delay={500} style={{ bottom: 80, right: -100 }} />
         <FloatOrb size={220} color="#22d3ee" base={0.25} drift={22} duration={7000} delay={900} style={{ top: 260, right: -60 }} />
 
-        {gal ? <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#01020a", opacity: dark }]} /> : null}
-        <Viz id={viz} color={c} active={!!p.playing} />
+        <Viz id={viz} color={c} active={!!p.playing} dim={gal ? dark : undefined} />
 
         <Animated.View style={{ opacity: ui }} pointerEvents={hid ? "none" : "auto"}>
         <View style={st.top}>
