@@ -46,12 +46,12 @@ export default function RoomScreen({ roomId, initial, uid, visible, onMinimize, 
   }, []);
 
   // Xona holatiga ijroni moslash
-  const sync = useCallback(
+  const sync0 = useCallback(
     async (r, tracks) => {
       const pl = pRef.current;
       if (!pl || !r) return;
       if (!r.track_id) {
-        if (pl.playing) pl.toggle();
+        pl.pauseNow();
         return;
       }
       const tr = (tracks || []).find((t) => t.id === r.track_id);
@@ -66,10 +66,30 @@ export default function RoomScreen({ roomId, initial, uid, visible, onMinimize, 
         if (r.is_playing && Math.abs((q.position || 0) - tg) > 1.2) q.seek(tg);
         if (!r.is_playing) q.seek(tg);
       }
-      if (r.is_playing && !pRef.current.playing && (!q.duration || tg < q.duration - 0.5)) pRef.current.toggle();
-      if (!r.is_playing && pRef.current.playing) pRef.current.toggle();
+      if (r.is_playing && (!q.duration || tg < q.duration - 0.5)) pRef.current.playNow();
+      if (!r.is_playing) pRef.current.pauseNow();
     },
     [target]
+  );
+
+  const syncing = useRef(false);
+  const pending = useRef(null);
+  const sync = useCallback(
+    async (r, tracks) => {
+      if (syncing.current) {
+        pending.current = [r, tracks];
+        return;
+      }
+      syncing.current = true;
+      try {
+        await sync0(r, tracks);
+      } catch (e) {}
+      syncing.current = false;
+      const n = pending.current;
+      pending.current = null;
+      if (n) sync(n[0], n[1]);
+    },
+    [sync0]
   );
 
   const applyState = useCallback((s) => {
@@ -85,7 +105,7 @@ export default function RoomScreen({ roomId, initial, uid, visible, onMinimize, 
         await supabase.rpc("room_leave");
       } catch (e) {}
       const pl = pRef.current;
-      if (pl?.playing) pl.toggle();
+      pl?.pauseNow();
       if (!silent) onExit();
     },
     [onExit]
@@ -142,9 +162,9 @@ export default function RoomScreen({ roomId, initial, uid, visible, onMinimize, 
         const q = pRef.current;
         const tg = target(r);
         if (r.track_id && q?.track?.id === r.track_id) {
-          if (r.is_playing && !q.playing && (!q.duration || tg < q.duration - 0.5)) q.toggle();
+          if (r.is_playing && !q.playing && (!q.duration || tg < q.duration - 0.5)) q.playNow();
           if (r.is_playing && q.playing && Math.abs((q.position || 0) - tg) > 2.5) q.seek(tg);
-          if (!r.is_playing && q.playing) q.toggle();
+          if (!r.is_playing) q.pauseNow();
         } else if (r.track_id) sync(r, allRef.current);
       } else if (data?.error === "not_member") {
         Alert.alert("Siz xonadan chiqarildingiz");
