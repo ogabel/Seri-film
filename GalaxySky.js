@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef } from "react";
 import { Animated, Easing, StyleSheet, View } from "react-native";
 
+import { Clouds, Fireflies, MilkyWay, Moon, Mountains, Rot } from "./SkyScenery";
+
 const rnd = (a, b) => a + Math.random() * (b - a);
 
 // ---------- 4) Yulduzli osmon: rangli ufq, shimoliy yog'du, nur sochuvchi yulduzlar, sayyora, meteorlar ----------
@@ -175,11 +177,20 @@ export default function Galaxy({ w, h, active, compact, dim }) {
       <Ribbon w={w} h={h} top={h * 0.3} hh={h * 0.16} color="#8affc1" rot="-26deg" dur={9000} delay={1500} active={active} />
       <Ribbon w={w} h={h} top={h * 0.5} hh={h * 0.2} color="#a855f7" rot="-20deg" dur={8000} delay={800} active={active} />
       {!compact ? <Ribbon w={w} h={h} top={h * 0.68} hh={h * 0.14} color="#ff3a9a" rot="-24deg" dur={10000} delay={2500} active={active} /> : null}
-      {dots.map((d, i) => <Dot key={"d" + i} x={d.x} y={d.y} s={d.s} color={d.c} active={active} dur={d.dur} delay={d.delay} />)}
-      {!compact ? <Planet x={w * 0.07} y={h * 0.72} s={74} c1="#7c3aed" c2="#22d3ee" ring="#ffc2e8" active={active} /> : null}
+      <Rot ms={420000} active={active}>
+        {!compact ? <MilkyWay w={w} h={h} /> : null}
+        {dots.map((d, i) => <Dot key={"d" + i} x={d.x} y={d.y} s={d.s} color={d.c} active={active} dur={d.dur} delay={d.delay} />)}
+      </Rot>
+      {!compact ? <Moon x={w * 0.68} y={h * 0.1} s={60} active={active} /> : null}
+      {!compact ? <Clouds w={w} h={h} active={active} /> : null}
+      {!compact ? <Planet x={w * 0.07} y={h * 0.5} s={74} c1="#7c3aed" c2="#22d3ee" ring="#ffc2e8" active={active} /> : null}
       {!compact ? <Planet x={w * 0.78} y={h * 0.1} s={34} c1="#ff7a59" c2="#ffd28a" active={active} /> : null}
-      {sparks.map((s, i) => <Spark key={"s" + i} {...s} active={active} />)}
-      {bigs.map((s, i) => <Spark key={"b" + i} {...s} active={active} />)}
+      <Rot ms={260000} active={active}>
+        {sparks.map((s, i) => <Spark key={"s" + i} {...s} active={active} />)}
+        {bigs.map((s, i) => <Spark key={"b" + i} {...s} active={active} />)}
+      </Rot>
+      {!compact ? <Mountains w={w} h={h} /> : null}
+      {!compact ? <Fireflies w={w} h={h} active={active} /> : null}
       {Array.from({ length: NM }, (_, i) => <Meteor key={"m" + i} w={w} big={i % 4 === 0} active={active} />)}
     </View>
   );
