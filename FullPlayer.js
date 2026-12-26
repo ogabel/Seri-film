@@ -195,14 +195,14 @@ export default function FullPlayer() {
 
         {t ? (
           <FadeIn key={t.id} distance={18}>
-            <View style={st.coverWrap}>
+            <Animated.View style={[st.coverWrap, { opacity: ui }]}>
               <View style={[st.ring, { borderColor: c + "aa", shadowColor: c }]}>
                 <Animated.View style={{ transform: [{ rotate: rot }] }}>
                   <Cover track={t} size={230} radius={115} />
                 </Animated.View>
                 <View style={st.hole} />
               </View>
-            </View>
+            </Animated.View>
             <Animated.View style={{ opacity: ui }} pointerEvents={hid ? "none" : "auto"}>
             <Text style={st.title} numberOfLines={2}>{t.title}</Text>
             <Text style={st.artist} numberOfLines={1} onPress={() => { p.closeFull(); setTimeout(() => openArtist(t.artist), 300); }}>{t.artist}{t.album ? ` • ${t.album}` : ""}</Text>
