@@ -8,6 +8,7 @@ import TrackSheet from "./TrackSheet";
 import ArtistSheet from "./ArtistSheet";
 import { SocialProvider } from "./Social";
 import { RoomProvider } from "./RoomProvider";
+import { GlassAlertHost } from "./GlassAlert";
 
 export default function Root() {
   const [show, setShow] = useState(true);
@@ -44,6 +45,7 @@ export default function Root() {
         <TrackSheet />
         <ArtistSheet />
       </PlayerProvider>
+      <GlassAlertHost />
       {show && (
         <Animated.View
           style={[styles.intro, { opacity: screen, transform: [{ scale: zoom }] }]}
