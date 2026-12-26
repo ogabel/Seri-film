@@ -1,5 +1,5 @@
 import React from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { PressScale, RED } from "./GlassUI";
 
@@ -7,7 +7,7 @@ import { PressScale, RED } from "./GlassUI";
 export default function RoomMenus({ menu, setMenu, pwBox, setPwBox, pw, setPw, isHost, hasPassword, onSave, onLeave }) {
   return (
     <>
-      {menu ? (
+      <Modal visible={!!menu} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setMenu(false)}>
         <Pressable style={st.menuBack} onPress={() => setMenu(false)}>
           <View style={st.menu}>
             {isHost ? (
@@ -28,8 +28,8 @@ export default function RoomMenus({ menu, setMenu, pwBox, setPwBox, pw, setPw, i
             </Pressable>
           </View>
         </Pressable>
-      ) : null}
-      {pwBox ? (
+      </Modal>
+      <Modal visible={!!pwBox} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setPwBox(false)}>
         <Pressable style={st.pwBack} onPress={() => setPwBox(false)}>
           <Pressable style={st.pwBox} onPress={() => {}}>
             <Text style={st.name}>Xona paroli</Text>
@@ -39,7 +39,7 @@ export default function RoomMenus({ menu, setMenu, pwBox, setPwBox, pw, setPw, i
             </PressScale>
           </Pressable>
         </Pressable>
-      ) : null}
+      </Modal>
     </>
   );
 }
