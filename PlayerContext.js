@@ -197,6 +197,17 @@ export function PlayerProvider({ children }) {
     } catch (e) {}
   }, []);
 
+  const playNow = useCallback(() => {
+    try {
+      player.current?.play();
+    } catch (e) {}
+  }, []);
+  const pauseNow = useCallback(() => {
+    try {
+      player.current?.pause();
+    } catch (e) {}
+  }, []);
+
   const seek = useCallback((sec) => {
     try {
       player.current?.seekTo(Math.max(0, sec));
@@ -227,6 +238,8 @@ export function PlayerProvider({ children }) {
       next: () => next(false),
       prev,
       toggle,
+      playNow,
+      pauseNow,
       seek,
       openFull: () => setFullOpen(true),
       closeFull: () => setFullOpen(false),
@@ -234,7 +247,7 @@ export function PlayerProvider({ children }) {
       cycleRepeat: () =>
         setRepeat((r) => (r === "off" ? "all" : r === "all" ? "one" : "off")),
     }),
-    [track, queue, index, playing, loading, position, duration, shuffle, repeat, fullOpen, error, menuTrack, plTick, playTrack, next, prev, toggle, seek]
+    [track, queue, index, playing, loading, position, duration, shuffle, repeat, fullOpen, error, menuTrack, plTick, playTrack, next, prev, toggle, playNow, pauseNow, seek]
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
