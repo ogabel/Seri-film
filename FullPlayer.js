@@ -80,6 +80,28 @@ function SeekBar({ position, duration, color, onSeek }) {
 export default function FullPlayer() {
   const p = usePlayer();
   const [viz, setViz] = useState(null);
+  const gal = viz === "viz_galaxy";
+  const ui = useRef(new Animated.Value(1)).current;
+  const dark = useRef(new Animated.Value(0)).current;
+  const [hid, setHid] = useState(false);
+  const idle = useRef(null);
+  const wake = () => {
+    if (!gal) return;
+    clearTimeout(idle.current);
+    setHid(false);
+    Animated.parallel([
+      Animated.timing(ui, { toValue: 1, duration: 350, useNativeDriver: true }),
+      Animated.timing(dark, { toValue: 0, duration: 500, useNativeDriver: true }),
+    ]).start();
+    if (p?.playing) idle.current = setTimeout(sleep, 5000);
+  };
+  const sleep = () => {
+    setHid(true);
+    Animated.parallel([
+      Animated.timing(ui, { toValue: 0, duration: 3000, useNativeDriver: true }),
+      Animated.timing(dark, { toValue: 0.9, duration: 4200, useNativeDriver: true }),
+    ]).start();
+  };
   const spin = useRef(new Animated.Value(0)).current;
   const spinLoop = useRef(null);
   const [liked, setLiked] = useState(false);
@@ -93,6 +115,19 @@ export default function FullPlayer() {
       supabase.from("user_cosmetics").select("viz").eq("user_id", uid).maybeSingle().then(({ data: r }) => setViz(r?.viz || null));
     });
   }, [open]);
+
+  // Yulduzli osmon: bir necha soniya tegilmasa boshqaruv sekin yo'qolib, ekran qorayadi
+  useEffect(() => {
+    clearTimeout(idle.current);
+    if (gal && open && p?.playing) idle.current = setTimeout(sleep, 5000);
+    else {
+      setHid(false);
+      ui.setValue(1);
+      dark.setValue(0);
+    }
+    return () => clearTimeout(idle.current);
+    // eslint-disable-next-line
+  }, [gal, open, p?.playing]);
 
   // aylanuvchi muqova
   useEffect(() => {
@@ -133,13 +168,15 @@ export default function FullPlayer() {
 
   return (
     <Modal visible={open} animationType="slide" transparent onRequestClose={p.closeFull} statusBarTranslucent>
-      <View style={st.root}>
+      <View style={st.root} onTouchStart={wake}>
         <FloatOrb size={360} color={c} base={0.45} drift={30} duration={5200} style={{ top: -100, left: -90 }} />
         <FloatOrb size={300} color="#a855f7" base={0.3} drift={26} duration={6400} delay={500} style={{ bottom: 80, right: -100 }} />
         <FloatOrb size={220} color="#22d3ee" base={0.25} drift={22} duration={7000} delay={900} style={{ top: 260, right: -60 }} />
 
+        {gal ? <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#01020a", opacity: dark }]} /> : null}
         <Viz id={viz} color={c} active={!!p.playing} />
 
+        <Animated.View style={{ opacity: ui }} pointerEvents={hid ? "none" : "auto"}>
         <View style={st.top}>
           <Pressable onPress={p.closeFull} hitSlop={12} style={st.round}>
             <Ionicons name="chevron-down" size={24} color="#fff" />
@@ -154,6 +191,7 @@ export default function FullPlayer() {
             </Pressable>
           </View>
         </View>
+        </Animated.View>
 
         {t ? (
           <FadeIn key={t.id} distance={18}>
@@ -165,11 +203,14 @@ export default function FullPlayer() {
                 <View style={st.hole} />
               </View>
             </View>
+            <Animated.View style={{ opacity: ui }} pointerEvents={hid ? "none" : "auto"}>
             <Text style={st.title} numberOfLines={2}>{t.title}</Text>
             <Text style={st.artist} numberOfLines={1} onPress={() => { p.closeFull(); setTimeout(() => openArtist(t.artist), 300); }}>{t.artist}{t.album ? ` • ${t.album}` : ""}</Text>
+            </Animated.View>
           </FadeIn>
         ) : null}
 
+        <Animated.View style={{ opacity: ui }} pointerEvents={hid ? "none" : "auto"}>
         <Equalizer color={c} active={!!p.playing} />
         {p.error ? <Text style={st.err}>{p.error}</Text> : null}
 
@@ -203,6 +244,7 @@ export default function FullPlayer() {
             {t.credit || `${t.artist} • ${t.license}`}
           </Text>
         ) : null}
+        </Animated.View>
       </View>
     </Modal>
   );
