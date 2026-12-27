@@ -4,6 +4,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "./src/supabase";
 import { FadeIn, FloatOrb, RED } from "./GlassUI";
 import { AvatarFrame, FxName } from "./Cosmetics";
+import RegionMap from "./RegionMap";
 
 const MEDAL = ["#ffc233", "#cfd5e1", "#cd7f32"];
 
@@ -12,6 +13,7 @@ export default function Leaderboard({ visible, onClose, onOpen }) {
   const [period, setPeriod] = useState("week");
   const [rows, setRows] = useState(null);
   const [me, setMe] = useState(null);
+  const [regions, setRegions] = useState(false);
 
   useEffect(() => {
     if (!visible) return;
@@ -30,7 +32,9 @@ export default function Leaderboard({ visible, onClose, onOpen }) {
             <Ionicons name="chevron-down" size={24} color="#fff" />
           </Pressable>
           <Text style={st.title}>Reyting</Text>
-          <View style={{ width: 42 }} />
+          <Pressable onPress={() => setRegions(true)} hitSlop={12} style={st.round}>
+            <Ionicons name="map" size={20} color="#fff" />
+          </Pressable>
         </View>
         <View style={st.tabs}>
           {[["week", "Shu hafta"], ["all", "Hamma vaqt"]].map(([k, l]) => (
@@ -62,6 +66,7 @@ export default function Leaderboard({ visible, onClose, onOpen }) {
             );
           })}
         </ScrollView>
+        <RegionMap visible={regions} onClose={() => setRegions(false)} />
       </View>
     </Modal>
   );
