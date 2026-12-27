@@ -7,19 +7,11 @@ import { FadeIn, FloatOrb, GlassCard, GlassChip, GlassInput, PressScale, PulseTe
 import { usePlayer } from "./PlayerContext";
 import { GENRES, TrackCard, TrackRow, useLikes, useTracks } from "./MusicParts";
 import PlaylistsView from "./PlaylistsView";
+import { MOODS } from "./MoodPicker";
 import PeopleSearch from "./PeopleSearch";
 
 const MUTED = "#a4a8b6";
 
-// Kayfiyat radiosi: kayfiyat -> janrlar (qo'shiqlardagi janr yorlig'i bo'yicha)
-const MOODS = [
-  { k: "happy", label: "😄 Xursand", color: "#ffc233", genres: ["pop", "estrada", "rep"] },
-  { k: "sad", label: "🌧 G'amgin", color: "#6aa3ff", genres: ["lo-fi", "xalq"] },
-  { k: "sport", label: "💪 Sport", color: "#ff3048", genres: ["rep", "rok"] },
-  { k: "calm", label: "🌙 Tinch", color: "#a855f7", genres: ["lo-fi"] },
-  { k: "love", label: "💘 Sevgi", color: "#ff5ea8", genres: ["estrada", "xalq", "pop"] },
-  { k: "focus", label: "🎯 Fokus", color: "#22d3ee", genres: ["lo-fi", "rok"] },
-];
 const shuffle = (a) => {
   const x = [...a];
   for (let i = x.length - 1; i > 0; i--) {
@@ -51,7 +43,8 @@ export function MusicHome({ user, darkMode = true }) {
   const moodObj = MOODS.find((m) => m.k === mood);
   const startRadio = (m) => {
     setMood(m.k);
-    let l = tracks.filter((t) => (t.genres || []).some((g) => m.genres.includes((g || "").toLowerCase())));
+    let l = tracks.filter((t) => (t.moods || []).includes(m.k));
+    if (l.length < 3) l = tracks.filter((t) => (t.genres || []).some((g) => m.genres.includes((g || "").toLowerCase())));
     if (l.length < 3) l = tracks;
     l = shuffle(l);
     if (l.length) play(l[0], l);
