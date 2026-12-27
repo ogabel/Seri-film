@@ -671,11 +671,7 @@ export default function AdminPanel({ onRefresh }) {
           red={page === "chat"}
           onPress={() => setPage("chat")}
         />
-        <Button
-          title={`Kinolar (${movies.length})`}
-          red={page === "movies"}
-          onPress={() => setPage("movies")}
-        />
+      
         <Button
           title={`Foydalanuvchilar (${activeUsers.length})`}
           red={page === "users"}
