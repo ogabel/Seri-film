@@ -29,7 +29,14 @@
           "enableBackgroundPlayback": true
         }
       ],
-      "expo-document-picker"
+      "expo-document-picker",
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-4581037157104223~3591020248",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511"
+        }
+      ]
     ],
     "runtimeVersion": {
       "policy": "appVersion"
