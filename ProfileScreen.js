@@ -7,6 +7,7 @@ import { FadeIn, GlassCard, PressScale, RED } from "./GlassUI";
 import { AvatarFrame, FxName, ProfileBackground, useCosmetics } from "./Cosmetics";
 import DiamondShop from "./DiamondShop";
 import { useSocial } from "./Social";
+import { AdFreeButton } from "./Ads";
 
 const CYAN = "#22d3ee";
 
@@ -111,6 +112,7 @@ export default function ProfileScreen({ user, profile, handle, onSettings, onPre
           <GlassCard style={{ margin: 14, padding: 12 }}>
             <Btn icon="settings" title="Sozlamalar" onPress={onSettings} />
             <Btn icon="star" title="Premium" onPress={onPremium} tone="#ffc233" />
+            <AdFreeButton />
             <Btn icon="game-controller" title="O'yin" sub="kunlik viktorina" onPress={onGame} tone="#22c55e" />
             <Btn icon="diamond" title="Almaz" sub="bezaklar va narxlar" onPress={() => setShop(true)} tone={CYAN} />
             <Btn icon="trophy" title="Reyting" sub="eng ko'p tinglaganlar" onPress={() => social?.openLeaderboard()} tone="#a855f7" />
