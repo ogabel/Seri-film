@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef } from "react";
 import { Animated, Easing, StyleSheet, View } from "react-native";
 
-import { Clouds, Fireflies, MilkyWay, Moon, Mountains, Rot } from "./SkyScenery";
+import { Clouds, Fireflies, MilkyWay, Moon, Rot } from "./SkyScenery";
+import { Curtains, HorizonGlow, Landscape, RealMeteor, SkyGradient } from "./SkyReal";
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 
@@ -92,46 +93,6 @@ function Ribbon({ w, h, color, top, rot, dur, delay, active, hh }) {
   );
 }
 
-function Meteor({ w, big, active }) {
-  const m = useMemo(() => ({ x: rnd(0.2, 1.2), y: rnd(-0.1, 0.95), len: big ? rnd(150, 230) : rnd(80, 150), dur: rnd(1900, 3300), gap: rnd(300, 4500), c: pickc() }), [big]);
-  const v = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    if (!active) return;
-    const l = Animated.loop(
-      Animated.sequence([
-        Animated.delay(m.gap),
-        Animated.timing(v, { toValue: 1, duration: m.dur, easing: Easing.in(Easing.quad), useNativeDriver: true }),
-        Animated.timing(v, { toValue: 0, duration: 0, useNativeDriver: true }),
-      ])
-    );
-    l.start();
-    return () => l.stop();
-  }, [active, v, m]);
-  const hs = big ? 9 : 6;
-  return (
-    <Animated.View
-      style={{
-        position: "absolute", left: m.x * w, top: m.y * 600,
-        opacity: v.interpolate({ inputRange: [0, 0.1, 0.8, 1], outputRange: [0, 1, 0.8, 0] }),
-        transform: [
-          { translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, -w * 0.6] }) },
-          { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, w * 0.42] }) },
-        ],
-      }}
-    >
-      <View style={{ transform: [{ rotate: "-35deg" }], flexDirection: "row", alignItems: "center" }}>
-        <View style={{ width: hs * 2.4, height: hs * 2.4, borderRadius: hs * 2, backgroundColor: m.c, opacity: 0.25, marginRight: -hs * 1.8 }} />
-        <View style={{ width: hs, height: hs, borderRadius: hs, backgroundColor: "#fff" }} />
-        <View style={{ width: m.len * 0.45, height: 3, backgroundColor: m.c, opacity: 0.8, borderRadius: 2, marginLeft: -2 }} />
-        <View style={{ width: m.len * 0.35, height: 2, backgroundColor: m.c, opacity: 0.45, borderRadius: 1 }} />
-        <View style={{ width: m.len * 0.3, height: 1, backgroundColor: m.c, opacity: 0.2 }} />
-        <View style={{ width: 3, height: 3, borderRadius: 2, backgroundColor: m.c, opacity: 0.7, marginLeft: 6 }} />
-        <View style={{ width: 2, height: 2, borderRadius: 1, backgroundColor: "#fff", opacity: 0.5, marginLeft: 10 }} />
-      </View>
-    </Animated.View>
-  );
-}
-
 function Planet({ x, y, s, c1, c2, ring, active }) {
   const bob = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -161,7 +122,7 @@ export default function Galaxy({ w, h, active, compact, dim }) {
   const NS = compact ? 5 : 24;
   const NB = compact ? 1 : 6;
   const ND = compact ? 16 : 60;
-  const NM = compact ? 3 : 12;
+  const NM = compact ? 2 : 9;
   const sparks = useMemo(() => Array.from({ length: NS }, () => ({ x: rnd(0.04, 0.96) * w, y: rnd(0.03, 0.97) * h, size: rnd(10, 22), c: pickc(), dur: rnd(900, 2600), delay: rnd(0, 2200), spin: Math.random() < 0.35 ? rnd(9000, 20000) : 0 })), [NS, w, h]);
   const bigs = useMemo(() => Array.from({ length: NB }, () => ({ x: rnd(0.08, 0.92) * w, y: rnd(0.06, 0.94) * h, size: rnd(30, 46), c: pickc(), dur: rnd(1800, 3200), delay: rnd(0, 1500), spin: rnd(14000, 26000) })), [NB, w, h]);
   const dots = useMemo(() => Array.from({ length: ND }, () => ({ x: rnd(0, w), y: rnd(0, h), s: rnd(1.4, compact ? 2.6 : 3.6), c: pickc(), dur: rnd(900, 3200), delay: rnd(0, 2000) })), [ND, w, h, compact]);
@@ -172,6 +133,9 @@ export default function Galaxy({ w, h, active, compact, dim }) {
       {layer("#1a0a4a", [1, 0, 0, 1])}
       {layer("#04204a", [0, 1, 0, 0])}
       {layer("#3a0a38", [0, 0, 1, 0])}
+      {!compact ? <SkyGradient h={h} /> : null}
+      {!compact ? <HorizonGlow h={h} active={active} /> : null}
+      {!compact ? <Curtains w={w} h={h} active={active} /> : null}
       {dim ? <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: "#01020a", opacity: dim }]} /> : null}
       <Ribbon w={w} h={h} top={h * 0.12} hh={h * 0.2} color="#22d3ee" rot="-22deg" dur={7000} delay={0} active={active} />
       <Ribbon w={w} h={h} top={h * 0.3} hh={h * 0.16} color="#8affc1" rot="-26deg" dur={9000} delay={1500} active={active} />
@@ -189,9 +153,9 @@ export default function Galaxy({ w, h, active, compact, dim }) {
         {sparks.map((s, i) => <Spark key={"s" + i} {...s} active={active} />)}
         {bigs.map((s, i) => <Spark key={"b" + i} {...s} active={active} />)}
       </Rot>
-      {!compact ? <Mountains w={w} h={h} /> : null}
+      {!compact ? <Landscape w={w} h={h} /> : null}
       {!compact ? <Fireflies w={w} h={h} active={active} /> : null}
-      {Array.from({ length: NM }, (_, i) => <Meteor key={"m" + i} w={w} big={i % 4 === 0} active={active} />)}
+      {Array.from({ length: NM }, (_, i) => <RealMeteor key={"m" + i} w={w} h={h} big={i % 5 === 0} active={active} />)}
     </View>
   );
 }
