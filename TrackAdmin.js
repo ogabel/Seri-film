@@ -14,6 +14,7 @@ import * as ImagePicker from "expo-image-picker";
 import { supabase } from "./src/supabase";
 import { FadeIn, FloatOrb, GlassCard, PressScale, RED } from "./GlassUI";
 import BulkAdd from "./BulkAdd";
+import { MoodPicker } from "./MoodPicker";
 
 // Admin: qo'shiqlarni qo'shish, tahrirlash, nashr qilish, o'chirish.
 // Har bir qo'shiq uchun litsenziya va manba majburiy (qonuniy tomondan xavfsizlik uchun).
@@ -29,6 +30,7 @@ const EMPTY = {
   cover_url: "",
   audio_url: "",
   genres: "Pop",
+  moods: [],
   license: "",
   license_url: "",
   source_url: "",
@@ -181,6 +183,7 @@ export default function TrackAdmin() {
       cover_url: t.cover_url || "",
       audio_url: t.audio_url || "",
       genres: (t.genres || []).join(", "),
+      moods: t.moods || [],
       license: t.license || "",
       license_url: t.license_url || "",
       source_url: t.source_url || "",
@@ -209,6 +212,7 @@ export default function TrackAdmin() {
       audio_url: form.audio_url.trim(),
       cover_url: form.cover_url.trim() || null,
       genres: form.genres.split(",").map((x) => x.trim()).filter(Boolean),
+      moods: form.moods || [],
       license: form.license.trim(),
       license_url: form.license_url.trim() || null,
       source_url: form.source_url.trim(),
@@ -327,6 +331,8 @@ export default function TrackAdmin() {
               keyboardType={key === "duration_sec" ? "number-pad" : "default"}
             />
           ))}
+
+          <MoodPicker value={form.moods} onChange={(v) => set("moods", v)} />
 
           <Text style={s.label}>Litsenziya *</Text>
           <View style={s.chipRow}>
