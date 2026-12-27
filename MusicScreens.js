@@ -8,6 +8,7 @@ import { usePlayer } from "./PlayerContext";
 import { GENRES, TrackCard, TrackRow, useLikes, useTracks } from "./MusicParts";
 import PlaylistsView from "./PlaylistsView";
 import { MOODS } from "./MoodPicker";
+import { BannerSlot } from "./Ads";
 import PeopleSearch from "./PeopleSearch";
 
 const MUTED = "#a4a8b6";
@@ -198,6 +199,7 @@ export function MusicHome({ user, darkMode = true }) {
           ) : null}
         </>
       ) : null}
+      <BannerSlot />
     </ScrollView>
   );
 }
