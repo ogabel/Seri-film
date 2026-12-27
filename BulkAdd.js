@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Alert, StyleSheet, Text, TextInput, View } from "react-native";
 import { supabase } from "./src/supabase";
 import { GlassCard, PressScale, RED } from "./GlassUI";
+import { MoodPicker } from "./MoodPicker";
 
 // Admin: ko'p mp3 ni bir yo'la yuklash. Nom/ijrochi fayl nomidan olinadi: "Ijrochi - Nom.mp3"
 const LICENSES = ["CC0", "CC BY 4.0", "CC BY-SA 4.0", "Ijrochi ruxsati bilan"];
@@ -20,6 +21,7 @@ export default function BulkAdd({ onDone }) {
   const [source, setSource] = useState("");
   const [artist, setArtist] = useState("");
   const [genres, setGenres] = useState("Pop");
+  const [moods, setMoods] = useState([]);
   const [busy, setBusy] = useState(false);
   const [log, setLog] = useState([]);
 
@@ -62,6 +64,7 @@ export default function BulkAdd({ onDone }) {
           artist: ar,
           audio_url: url,
           genres: genres.split(",").map((x) => x.trim()).filter(Boolean),
+          moods,
           license: license.trim(),
           source_url: source.trim(),
           published: !risky(license),
@@ -102,6 +105,7 @@ export default function BulkAdd({ onDone }) {
           <TextInput style={s.in} value={artist} onChangeText={setArtist} placeholder="masalan: Kevin MacLeod" placeholderTextColor="#6c7083" />
           <Text style={s.lab}>Janrlar (vergul bilan)</Text>
           <TextInput style={s.in} value={genres} onChangeText={setGenres} placeholderTextColor="#6c7083" />
+          <MoodPicker value={moods} onChange={setMoods} />
           <PressScale onPress={run}>
             <View style={[s.go, busy && { opacity: 0.5 }]}>
               <Text style={s.goT}>{busy ? "Yuklanmoqda…" : "Fayllarni tanlash va yuklash"}</Text>
