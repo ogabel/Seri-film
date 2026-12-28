@@ -705,6 +705,8 @@ export default function AdminPanel({ onRefresh }) {
         <StatsAdmin />
       ) : page === "guard" ? (
         <GuardAdmin />
+      ) : page === "announce" ? (
+        <AnnounceAdmin />
       ) : page === "movies" ? (
         <>
           <View style={s.row}>
