@@ -12,7 +12,13 @@
       "permissions": [
         "INTERNET"
       ],
-      "googleServicesFile": "./google-services.json"
+      "googleServicesFile": "./google-services.json",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png",
+        "backgroundColor": "#050c1e"
+      }
     },
     "extra": {
       "eas": {
@@ -51,6 +57,10 @@
     "updates": {
       "url": "https://u.expo.dev/8a9e02fd-3d3d-4b39-96fd-ae07ed79c979"
     },
-    "ios": {}
+    "ios": {},
+    "icon": "./assets/icon.png",
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
   }
 }
