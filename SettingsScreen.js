@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { PushPrefs } from "./Push";
 import { Alert, StyleSheet, Switch, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { supabase } from "./src/supabase";
 
@@ -149,6 +150,10 @@ export default function SettingsScreen({
           </View>
           <Switch value={darkMode} onValueChange={setDarkMode} trackColor={{ true: "#ff3048" }} />
         </View>
+      </View>
+
+      <View style={[s.box, { backgroundColor: cardBg, borderColor: borderCol }]}>
+        <PushPrefs textCol={textCol} subCol={subCol} />
       </View>
 
       <View style={[s.box, { backgroundColor: cardBg, borderColor: borderCol }]}>
