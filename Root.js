@@ -10,6 +10,7 @@ import { SocialProvider } from "./Social";
 import { RoomProvider } from "./RoomProvider";
 import { GlassAlertHost } from "./GlassAlert";
 import { AdsController } from "./Ads";
+import { PushController } from "./Push";
 
 export default function Root() {
   const [show, setShow] = useState(true);
@@ -46,6 +47,7 @@ export default function Root() {
         <TrackSheet />
         <ArtistSheet />
         <AdsController />
+        <PushController />
       </PlayerProvider>
       <GlassAlertHost />
       {show && (
