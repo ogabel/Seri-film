@@ -171,11 +171,13 @@ export function AdsController() {
 // Bosh sahifa oxiridagi banner
 export function BannerSlot() {
   const hide = useNoAds();
+  const [err, setErr] = useState("");
   if (!G || !ready || hide) return null;
   const { BannerAd, BannerAdSize } = G;
   return (
-    <View style={{ alignItems: "center", marginVertical: 14 }}>
-      <BannerAd unitId={unit("banner")} size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER} />
+    <View style={{ alignItems: "center", marginVertical: 14, minHeight: 60 }}>
+      <BannerAd unitId={unit("banner")} size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER} onAdFailedToLoad={(e) => setErr(String(e?.code || e?.message || "xato"))} onAdLoaded={() => setErr("")} />
+      {!LIVE && err ? <Text style={{ color: "#9a9dab", fontSize: 11 }}>Banner xatosi: {err}</Text> : null}
     </View>
   );
 }
@@ -206,7 +208,7 @@ export function AdFreeButton() {
 }
 
 const st = StyleSheet.create({
-  btn: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 14, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: "#22c55eaa", backgroundColor: "#22c55e22", marginTop: 10 },
+  btn: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 14, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: "#22c55eaa", backgroundColor: "#22c55e22", marginBottom: 10 },
   t: { color: "#fff", fontWeight: "800", fontSize: 15 },
   s: { color: "#22c55e", fontSize: 12, fontWeight: "700", marginLeft: "auto" },
 });
