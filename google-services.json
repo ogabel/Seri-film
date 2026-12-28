@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "776800887842",
+    "project_id": "seri-music",
+    "storage_bucket": "seri-music.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:776800887842:android:2a7a6293bc145b4e95967b",
+        "android_client_info": {
+          "package_name": "uz.serifilm.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAP9HljvbwRwX3KcpoZF2Je6dpoQmXALpI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
