@@ -58,6 +58,23 @@ export function PlayerProvider({ children }) {
 
   const track = index >= 0 ? queue[index] : null;
 
+  // akkauntdan chiqilganda musiqa to'xtaydi va pleyer yo'qoladi
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((ev) => {
+      if (ev !== "SIGNED_OUT") return;
+      try {
+        player.current?.pause();
+      } catch (e) {}
+      setPlaying(false);
+      setFullOpen(false);
+      setQueue([]);
+      setIndex(-1);
+      setPosition(0);
+      setDuration(0);
+    });
+    return () => data?.subscription?.unsubscribe?.();
+  }, []);
+
   // pleyerni bir marta yaratamiz
   const ensurePlayer = useCallback(() => {
     if (!Audio) return null;
