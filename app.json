@@ -11,7 +11,8 @@
       "versionCode": 3,
       "permissions": [
         "INTERNET"
-      ]
+      ],
+      "googleServicesFile": "./google-services.json"
     },
     "extra": {
       "eas": {
@@ -35,6 +36,12 @@
         {
           "androidAppId": "ca-app-pub-4581037157104223~3591020248",
           "iosAppId": "ca-app-pub-3940256099942544~1458002511"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#ff3048"
         }
       ]
     ],
