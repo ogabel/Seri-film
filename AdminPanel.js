@@ -17,6 +17,7 @@ import TrackAdmin from "./TrackAdmin";
 import ChatAdmin from "./ChatAdmin";
 import StatsAdmin from "./StatsAdmin";
 import GuardAdmin from "./GuardAdmin";
+import AnnounceAdmin from "./AnnounceAdmin";
 
 const CODE_TTL_SECONDS = 300; // 5 daqiqa
 
