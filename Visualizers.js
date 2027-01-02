@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Easing, StyleSheet, View } from "react-native";
 import Galaxy from "./GalaxySky";
+import Bloom from "./BloomGarden";
 
 // Pleyer vizualizatorlari (almazga sotiladi). Hammasi native driver bilan, active=false bo'lsa to'xtaydi.
-export const VIZ_IDS = ["viz_rings", "viz_stars", "viz_wave", "viz_galaxy"];
+export const VIZ_IDS = ["viz_rings", "viz_stars", "viz_wave", "viz_galaxy", "viz_bloom"];
 const PAL = ["#ff3048", "#a855f7", "#22d3ee", "#ffc233", "#22c55e"];
 const rnd = (a, b) => a + Math.random() * (b - a);
 
@@ -239,17 +240,17 @@ function Wave({ w, h, active, compact }) {
   );
 }
 
-export function Viz({ id, color = "#ff3048", active = true, compact = false, dim, style }) {
+export function Viz({ id, color = "#ff3048", active = true, compact = false, dim, seed, label, style }) {
   const [size, setSize] = useState({ w: 0, h: 0 });
   if (!VIZ_IDS.includes(id)) return null;
-  const p = { w: size.w, h: size.h, color, active, compact, dim };
+  const p = { w: size.w, h: size.h, color, active, compact, dim, seed, label };
   return (
     <View
       pointerEvents="none"
       style={[StyleSheet.absoluteFill, style]}
       onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
     >
-      {size.w > 0 ? (id === "viz_rings" ? <Rings {...p} /> : id === "viz_stars" ? <Stars {...p} /> : id === "viz_galaxy" ? <Galaxy {...p} /> : <Wave {...p} />) : null}
+      {size.w > 0 ? (id === "viz_rings" ? <Rings {...p} /> : id === "viz_stars" ? <Stars {...p} /> : id === "viz_galaxy" ? <Galaxy {...p} /> : id === "viz_bloom" ? <Bloom {...p} /> : <Wave {...p} />) : null}
     </View>
   );
 }
