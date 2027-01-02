@@ -80,7 +80,7 @@ function SeekBar({ position, duration, color, onSeek }) {
 export default function FullPlayer() {
   const p = usePlayer();
   const [viz, setViz] = useState(null);
-  const gal = viz === "viz_galaxy";
+  const gal = viz === "viz_galaxy" || viz === "viz_bloom";
   const ui = useRef(new Animated.Value(1)).current;
   const dark = useRef(new Animated.Value(0)).current;
   const [hid, setHid] = useState(false);
@@ -173,7 +173,7 @@ export default function FullPlayer() {
         <FloatOrb size={300} color="#a855f7" base={0.3} drift={26} duration={6400} delay={500} style={{ bottom: 80, right: -100 }} />
         <FloatOrb size={220} color="#22d3ee" base={0.25} drift={22} duration={7000} delay={900} style={{ top: 260, right: -60 }} />
 
-        <Viz id={viz} color={c} active={!!p.playing} dim={gal ? dark : undefined} />
+        <Viz id={viz} color={c} active={!!p.playing} dim={gal ? dark : undefined} seed={p.track?.id} label={p.track?.title} />
 
         <Animated.View style={{ opacity: ui }} pointerEvents={hid ? "none" : "auto"}>
         <View style={st.top}>
